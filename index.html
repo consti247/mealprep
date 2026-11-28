@@ -1,0 +1,1029 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<title>Mealprep</title>
+<meta name="theme-color" content="#F3F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mealprep">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: kompakter Kopf mit Tageszielen, klebende Kategorie-Leiste, Karten-Raster mit Teller-Illustrationen, Detail als Sheet */
+:root{
+  --bg:#F3F6F3; --surface:#FFFFFF; --ink:#16201B; --muted:#5B6961; --line:#DCE3DE;
+  --accent:#2C6A4D; --accent-soft:#E1EEE6; --on-accent:#FFFFFF;
+  --illus:#E7EEE9; --accent2:#C0612F; --accent2-soft:#F6E4D8; --warn:#A35A00; --plate:#FFFFFF; --plate-edge:#CDD7D1; --shadow:rgba(22,32,27,.10);
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1311; --surface:#161D1A; --ink:#E7EEEA; --muted:#98A69E; --line:#26302B;
+  --accent:#7CC6A1; --accent-soft:#1D2D25; --on-accent:#0E1311;
+  --illus:#1B2521; --accent2:#F0A275; --accent2-soft:#3A2A20; --warn:#F2B45A; --plate:#EEF2EF; --plate-edge:#AEBBB4; --shadow:rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1311; --surface:#161D1A; --ink:#E7EEEA; --muted:#98A69E; --line:#26302B;
+  --accent:#7CC6A1; --accent-soft:#1D2D25; --on-accent:#0E1311;
+  --illus:#1B2521; --accent2:#F0A275; --accent2-soft:#3A2A20; --warn:#F2B45A; --plate:#EEF2EF; --plate-edge:#AEBBB4; --shadow:rgba(0,0,0,.4); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:28px 18px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1}
+.top p{margin:8px 0 0;color:var(--muted);max-width:46ch}
+.goals{display:flex;gap:10px;flex-wrap:wrap}
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0}
+.goal b{display:block;font-family:var(--font-display);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.goal span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;padding:9px 14px;border-radius:999px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--muted)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab small{font-weight:500;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+
+.sectionhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between;padding-block:22px 12px}
+.sectionhead h2{font-size:24px;font-weight:800}
+.sectionhead p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding-bottom:40px}
+.card{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;transition:transform .15s ease, box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px var(--shadow)}
+.card .pic{background:var(--illus);aspect-ratio:4/3;display:grid;place-items:center;max-width:100%}
+.card .pic svg{width:88%;height:auto}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:17px;font-weight:600;line-height:1.25}
+.meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink);font-weight:700}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.fav{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--surface);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px var(--shadow)}
+.fav svg{width:18px;height:18px}
+.fav path{fill:none;stroke:var(--muted);stroke-width:2}
+.fav[aria-pressed="true"] path{fill:var(--accent);stroke:var(--accent)}
+.empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
+
+/* Detail */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,14,12,.5);display:flex;align-items:center;justify-content:center;
+  padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.sheet{background:var(--surface);border-radius:20px;width:min(860px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.sheet .pic{background:var(--illus);display:grid;place-items:center;padding:20px;min-height:240px}
+.sheet .pic svg{width:100%;max-width:340px;height:auto}
+.sheet .content{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sheet h2{font-size:26px;font-weight:800;line-height:1.1}
+.close{position:sticky;top:0;align-self:flex-end;margin-bottom:-36px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-family:var(--font-display);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.portion{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+ul.ing{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ul.ing li{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+ul.ing .amt{font-weight:700;font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px}
+ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+.tip{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:14px}
+.tip b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+
+/* Basics */
+.basics{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;padding-bottom:40px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.bcard h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.bcard p,.bcard li{color:var(--ink)}
+.bcard ol,.bcard ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.bcard .note{color:var(--muted);font-size:14px;margin:8px 0 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.wide{grid-column:1/-1}
+
+/* Wochenplan */
+.planbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-bottom:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:17px;font-weight:600}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk div{text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk .dot{width:100%;height:34px;border-radius:8px;background:var(--accent-soft);position:relative;overflow:hidden;margin-bottom:3px}
+.wk .dot i{position:absolute;left:0;right:0;bottom:0;background:var(--accent)}
+.wk .dot.full i{background:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{color:var(--muted)}
+.cook{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.cook li{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:14px}
+.cook .when{font-weight:700}
+.warn{font-size:13px;color:var(--warn);display:flex;gap:6px}
+.warn::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;background:var(--warn);color:var(--surface);display:grid;place-items:center;font-weight:800;font-size:12px}
+.status{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;padding-bottom:40px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.day header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.day h3{font-size:20px;font-weight:800}
+.dtype{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+.dtype.schule{background:var(--accent2-soft)}
+.dtype.sonntag{background:var(--line)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.bar .track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar .fill{height:100%;border-radius:99px;background:var(--accent)}
+.bar.p .fill{background:var(--accent2)}
+.bar span:first-child{color:var(--muted);font-weight:600}
+.remain{font-size:14px;margin:0;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.remain.done{background:var(--accent-soft)}
+.slot{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.slot .lbl{font-size:12px;color:var(--muted);grid-column:1/-1}
+.slot .lbl b{color:var(--ink);font-weight:700}
+.slot select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.slot select.filled{border-color:var(--accent);background:var(--surface)}
+.slot .open{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;padding:6px 2px}
+.slot .open:disabled{visibility:hidden}
+.slot .kc{grid-column:1/-1;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:0}
+.subhead{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.snacks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.snacks li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.snacks small{color:var(--muted);font-variant-numeric:tabular-nums}
+.x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
+.addsnack{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px auto;gap:6px}
+.addsnack input{min-width:0;font:inherit;font-size:14px;padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.addsnack button{border:0;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 12px;cursor:pointer}
+.quick{display:flex;gap:5px;flex-wrap:wrap}
+.quick button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--muted)}
+.quick button:hover{color:var(--ink);border-color:var(--muted)}
+.suggest{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.suggest .sg{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:8px 10px;cursor:pointer;font-size:14px}
+.suggest .sg small{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.suggest .sg b{font-weight:700;color:var(--accent)}
+.shop{list-style:none;margin:0;padding:0;columns:2;column-gap:24px}
+.shop li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.shop label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.shop .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shopsheet{grid-template-columns:1fr}
+
+.pickbtn{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:46px;text-align:left;padding:5px 10px 5px 5px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.pickbtn:not(.filled){padding-left:12px}
+.pickbtn:hover{border-color:var(--accent)}
+.pickbtn.filled{border-color:var(--accent);background:var(--surface)}
+.pthumb{width:36px;height:36px;border-radius:9px;background:var(--illus);flex:none;display:grid;place-items:center;overflow:hidden}
+.pthumb svg{width:130%;height:auto}
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.pn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickbtn:not(.filled) .pn{color:var(--muted);font-weight:500}
+.ps{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.caret{color:var(--muted);font-size:12px;flex:none}
+.pickersheet{grid-template-columns:1fr;width:min(560px,100%)}
+.psearch{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pwrap{display:flex;flex-direction:column;gap:16px}
+.pgroup{display:flex;flex-direction:column;gap:6px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px 6px 6px;cursor:pointer}
+.pitem:hover{border-color:var(--accent)}
+.pitem[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pitem .pthumb{width:52px;height:52px;border-radius:10px}
+.pitem .pn{font-size:15px;white-space:normal}
+.pitem .fv{color:var(--accent2)}
+.pitem .ck{color:var(--accent);font-weight:800;flex:none}
+
+@media (max-width:860px){.planbar{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .shop{columns:1}
+  .days{grid-template-columns:1fr}
+  .sheet{grid-template-columns:1fr;border-radius:18px}
+  .sheet .pic{min-height:0;padding:14px}
+  .sheet .pic svg{max-width:240px}
+  .overlay{align-items:flex-end;padding-left:0;padding-right:0;padding-bottom:0}
+  .sheet{border-bottom-left-radius:0;border-bottom-right-radius:0;max-height:92%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .body{padding:10px 10px 12px}
+  .card h3{font-size:15px}
+  .meta{font-size:12px}
+  .tags{display:none}
+}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Mealprep-Kochbuch</h1>
+      <p>Alles zum Auswählen: Boxen für Büro und nach dem Gym, schnelle Abendessen, Frühstück, Shakes und Quark-Boxen. Tippe ein Gericht an für Zutaten und Anleitung.</p>
+    </div>
+    <div class="goals">
+      <div class="goal"><b>3.000</b><span>kcal pro Tag</span></div>
+      <div class="goal"><b>130 g</b><span>Protein pro Tag</span></div>
+      <div class="goal"><b>6</b><span>Boxen pro Woche</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="main"></main>
+</div>
+<div class="overlay" id="overlay" hidden></div>
+
+<script>
+/* ---------- Rezepte ---------- */
+const CATS = [
+  {id:'plan', name:'Wochenplan'},
+  {id:'box', name:'Mealprep-Boxen', desc:'Sonntag vorkochen, 3 Portionen pro Gericht. Wähl zwei Gerichte pro Woche, eins mit Fisch zuerst essen.', portions:[1,3], def:3},
+  {id:'abend', name:'Abendessen', desc:'Frisch in 5 bis 30 Minuten, für eine Person.', portions:[1,2], def:1},
+  {id:'frueh', name:'Frühstück', desc:'Für Arbeitstage vor der Fahrt, und Pancakes für Sonntag.', portions:[1,2], def:1},
+  {id:'shake', name:'Shakes & Quark', desc:'Abends in 5 Minuten vorbereiten. Shakes für unterwegs, Quark-Boxen für Pause 2 an Schultagen. Creatin kommt in den Shake.', portions:[1,2], def:1},
+  {id:'basics', name:'Grundlagen'}
+];
+
+const R = [
+/* Mealprep-Boxen */
+{id:'teriyaki-lachs',cat:'box',name:'Teriyaki-Lachs mit Reis',kcal:820,p:47,min:30,tags:['Fisch','Reis','Airfryer'],
+ dish:{base:'rice',prot:'salmonGlaze',g:['edamame','sesame']},
+ ing:[[150,'g','Lachsfilet (frisch oder TK)'],[100,'g','Reis (roh)'],[30,'ml','Teriyaki-Soße'],[80,'g','TK-Edamame, geschält'],[null,'','Sesam (optional)']],
+ steps:['Reis nach Quellmethode kochen (siehe Grundlagen).','Lachs trocken tupfen und mit 1 EL Teriyaki-Soße bestreichen.','Im Airfryer bei 190 °C ca. 10 Minuten garen.','Edamame 4 Minuten in kochendem Wasser garen.','Alles in die Box, restliche Soße und Sesam darüber.'],
+ tip:'Edamame schmecken kaum nach Gemüse und bringen extra Protein.'},
+{id:'lachs-nudeln',cat:'box',name:'Cremige Lachs-Nudeln',kcal:880,p:50,min:20,tags:['Fisch','Nudeln'],
+ dish:{base:'pasta',prot:'salmonBits',g:['spinach','parmesan']},
+ ing:[[120,'g','Lachs, gewürfelt'],[110,'g','Nudeln (roh), z. B. Penne'],[50,'g','Kräuter-Frischkäse'],[50,'ml','Milch'],[20,'g','Parmesan, gerieben'],[1,'TL','Zitronensaft'],[null,'','Babyspinat, eine Handvoll (optional)']],
+ steps:['Nudeln 1–2 Minuten kürzer kochen als auf der Packung steht.','Lachswürfel in der Pfanne mit etwas Öl 4–5 Minuten braten.','Frischkäse und Milch dazu und unter Rühren schmelzen. Spinat kurz mitgaren.','Nudeln, Parmesan und Zitronensaft unterrühren, mit Salz und Pfeffer abschmecken.']},
+{id:'thunfisch-tomate',cat:'box',name:'Thunfisch-Tomaten-Nudeln',kcal:770,p:52,min:20,tags:['Fisch','Nudeln','Günstig'],
+ dish:{base:'redPasta',prot:'tuna',g:['basil','parmesan']},
+ ing:[[1,'Dose','Thunfisch im eigenen Saft','Dosen'],[110,'g','Nudeln (roh)'],[150,'g','passierte Tomaten'],[1,'EL','Olivenöl'],[1,'TL','italienische Kräuter'],[20,'g','Parmesan, gerieben'],[null,'','½ Zwiebel, fein gehackt (optional)']],
+ steps:['Nudeln kochen.','Öl im Topf erhitzen, Zwiebel 3 Minuten anbraten.','Tomaten, Kräuter, Salz, Pfeffer und eine Prise Zucker dazu, 5 Minuten köcheln.','Thunfisch abtropfen, in die Soße geben, nur kurz erwärmen.','Mit den Nudeln mischen, Parmesan darüber.'],
+ tip:'Hält 3–4 Tage im Kühlschrank, länger als frischer Fisch.'},
+{id:'honig-senf-lachs',cat:'box',name:'Honig-Senf-Lachs mit Reis',kcal:800,p:46,min:25,tags:['Fisch','Reis','Airfryer'],
+ dish:{base:'rice',prot:'salmon',g:['peas','honey']},
+ ing:[[150,'g','Lachsfilet'],[100,'g','Reis (roh)'],[1,'EL','Honig'],[1,'EL','mittelscharfer Senf'],[1,'EL','Sojasoße'],[80,'g','TK-Erbsen']],
+ steps:['Reis kochen.','Honig, Senf und Sojasoße verrühren.','Lachs damit bestreichen, im Airfryer bei 190 °C 10 Minuten garen.','Erbsen 3 Minuten in kochendem Wasser garen.','Alles in die Box, Rest der Soße darüber.']},
+{id:'seelachs-zitrone',cat:'box',name:'Zitronen-Seelachs mit Reis',kcal:760,p:49,min:25,tags:['Fisch','Reis','Airfryer','Günstig'],
+ dish:{base:'rice',prot:'whiteFish',g:['peas','lemon','parsley']},
+ ing:[[200,'g','TK-Seelachs oder Kabeljau'],[120,'g','Reis (roh)'],[15,'g','Butter'],[1,'TL','Zitronensaft'],[80,'g','TK-Erbsen'],[null,'','Petersilie oder Dill (TK)']],
+ steps:['Reis kochen.','Fisch auftauen, trocken tupfen, salzen und pfeffern.','Im Airfryer bei 190 °C 10–12 Minuten garen.','Butter schmelzen, Zitronensaft und Kräuter einrühren.','Fisch, Reis und Erbsen in die Box, Zitronenbutter darüber.'],
+ tip:'Mild im Geschmack und günstiger als Lachs. Gut zum Einstieg in Fisch.'},
+{id:'garnelen-nudeln',cat:'box',name:'Knoblauch-Garnelen-Nudeln',kcal:780,p:49,min:20,tags:['Fisch','Nudeln'],
+ dish:{base:'pasta',prot:'shrimp',g:['parsley','parmesan']},
+ ing:[[150,'g','TK-Garnelen, aufgetaut'],[110,'g','Nudeln (roh)'],[1,'EL','Olivenöl'],[2,'','Knoblauchzehen','Knoblauchzehen'],[50,'g','Frischkäse'],[20,'g','Parmesan, gerieben'],[null,'','Petersilie, Zitronensaft']],
+ steps:['Nudeln kochen, eine Tasse Nudelwasser aufheben.','Knoblauch fein hacken und in Öl 1 Minute anbraten.','Garnelen dazu, 3–4 Minuten braten, bis sie rosa sind.','Frischkäse und etwas Nudelwasser einrühren.','Nudeln, Parmesan, Petersilie und einen Spritzer Zitrone dazu.']},
+{id:'thunfisch-auflauf',cat:'box',name:'Thunfisch-Nudelauflauf',kcal:850,p:60,min:35,tags:['Fisch','Nudeln','Ofen'],
+ dish:{base:'bake',prot:'tuna',g:['cheese']},
+ ing:[[110,'g','Nudeln (roh)'],[1,'Dose','Thunfisch im eigenen Saft','Dosen'],[150,'g','passierte Tomaten'],[50,'g','Frischkäse'],[40,'g','Reibekäse'],[null,'','Oregano, Salz, Pfeffer']],
+ steps:['Ofen auf 200 °C vorheizen. Nudeln 3 Minuten kürzer kochen.','Tomaten und Frischkäse verrühren, würzen.','Thunfisch und Nudeln untermischen, in eine Auflaufform geben.','Käse darüber, 15 Minuten backen, bis er goldbraun ist.','Abkühlen lassen und in Boxen portionieren.']},
+{id:'pesto-haehnchen',cat:'box',name:'Pesto-Hähnchen-Nudeln',kcal:800,p:56,min:25,tags:['Hähnchen','Nudeln','Airfryer'],
+ dish:{base:'greenPasta',prot:'chicken',g:['tomato','parmesan']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[110,'g','Nudeln (roh)'],[30,'g','grünes Pesto (ca. 2 EL)'],[20,'g','Parmesan, gerieben'],[null,'','Kirschtomaten (optional)']],
+ steps:['Nudeln kochen.','Hähnchen salzen, pfeffern, mit wenig Öl mischen.','Im Airfryer bei 200 °C 12–14 Minuten garen, nach der Hälfte schütteln.','Nudeln mit Pesto, Hähnchen, Parmesan und Tomaten mischen.']},
+{id:'sweet-chili',cat:'box',name:'Sweet-Chili-Hähnchen mit Reis',kcal:770,p:45,min:25,tags:['Hähnchen','Reis','Airfryer'],
+ dish:{base:'rice',prot:'chickenGlaze',g:['corn','sesame']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[100,'g','Reis (roh)'],[1,'EL','Öl'],[1,'TL','Paprikapulver'],[40,'g','Sweet-Chili-Soße'],[80,'g','Mais (Dose)']],
+ steps:['Reis kochen.','Hähnchen mit Öl, Paprika, Salz und Knoblauchpulver mischen.','Im Airfryer bei 200 °C 12–14 Minuten garen.','Die letzten 2 Minuten Sweet-Chili-Soße darüber und schütteln.','Mit Reis und Mais in die Box.']},
+{id:'haehnchen-curry',cat:'box',name:'Mildes Hähnchen-Curry',kcal:840,p:46,min:30,tags:['Hähnchen','Reis'],
+ dish:{base:'rice',prot:'chickenCurry',g:['peas']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[100,'g','Reis (roh)'],[100,'ml','Kokosmilch'],[1,'TL','Currypulver'],[80,'g','TK-Erbsen'],[1,'TL','Öl']],
+ steps:['Reis kochen.','Hähnchen in Öl 5 Minuten anbraten.','Currypulver kurz mitrösten, dann Kokosmilch dazu.','Erbsen dazu, 8 Minuten köcheln lassen, salzen.','Mit Reis in die Box.'],
+ tip:'Kokosmilch light spart ca. 100 kcal, aber du willst ja zunehmen.'},
+{id:'erdnuss-haehnchen',cat:'box',name:'Erdnuss-Hähnchen mit Reis',kcal:780,p:55,min:25,tags:['Hähnchen','Reis'],
+ dish:{base:'rice',prot:'chickenGlaze',g:['edamame','pbDrizzle']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[100,'g','Reis (roh)'],[1,'EL','Erdnussbutter'],[1,'EL','Sojasoße'],[1,'TL','Honig'],[80,'g','TK-Edamame'],[1,'TL','Öl']],
+ steps:['Reis kochen.','Erdnussbutter, Sojasoße, Honig und 2 EL warmes Wasser glatt rühren.','Hähnchen in Öl 6–8 Minuten braten.','Soße dazu und kurz einkochen lassen.','Edamame garen, alles in die Box.']},
+{id:'gnocchi-pfanne',cat:'box',name:'Hähnchen-Gnocchi-Pfanne',kcal:780,p:53,min:20,tags:['Hähnchen','Airfryer'],
+ dish:{base:'gnocchi',prot:'chicken',g:['tomato','basil','parmesan']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[250,'g','Gnocchi (Kühlregal)'],[30,'g','Pesto (grün oder rot)'],[20,'g','Parmesan, gerieben'],[null,'','Kirschtomaten (optional)']],
+ steps:['Gnocchi mit etwas Öl im Airfryer bei 200 °C 12 Minuten knusprig machen.','Parallel Hähnchen in der Pfanne 6–8 Minuten braten.','Gnocchi, Hähnchen, Pesto und Tomaten mischen.','Parmesan darüber.']},
+{id:'bolognese',cat:'box',name:'Spaghetti Bolognese',kcal:810,p:48,min:30,tags:['Hackfleisch','Nudeln','Klassiker'],
+ dish:{base:'spaghetti',prot:'bolo',g:['parmesan','basil']},
+ ing:[[125,'g','Rinderhack'],[110,'g','Spaghetti (roh)'],[150,'g','passierte Tomaten'],[1,'TL','Öl'],[1,'TL','italienische Kräuter'],[20,'g','Parmesan, gerieben'],[null,'','Salz, Pfeffer, Prise Zucker, ½ Zwiebel (optional)']],
+ steps:['Spaghetti 1–2 Minuten kürzer kochen.','Öl in einer Pfanne stark erhitzen, Hack darin krümelig braten, bis es braun ist (ca. 6 Minuten).','Passierte Tomaten, Kräuter, Salz, Pfeffer und Zucker dazu.','10 Minuten köcheln lassen, je länger, desto besser.','Mit den Spaghetti mischen, Parmesan darüber.'],
+ tip:'Der Mealprep-Klassiker schlechthin. Schmeckt aufgewärmt am zweiten Tag sogar besser.'},
+{id:'chicken-fried-rice',cat:'box',name:'Chicken Fried Rice',kcal:755,p:55,min:25,tags:['Hähnchen','Reis','Ei'],
+ dish:{base:'friedRice',prot:'chicken',g:['eggBits','sesame']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[100,'g','Reis (roh, am besten am Vortag gekocht)'],[2,'','Eier','Eier'],[2,'EL','Sojasoße'],[1,'EL','Öl'],[null,'','Knoblauchpulver, Sesam']],
+ steps:['Reis kochen und abkühlen lassen, am besten schon am Vortag.','Hähnchen in Öl 6–8 Minuten braten und herausnehmen.','Reis in die heiße Pfanne, 3 Minuten anbraten.','Eier dazu und verrühren, bis sie gestockt sind.','Hähnchen und Sojasoße unterheben, Sesam drüber.']},
+{id:'taco-bowl',cat:'box',name:'Taco-Reis mit Hack',kcal:780,p:42,min:25,tags:['Hackfleisch','Reis'],
+ dish:{base:'rice',prot:'mince',g:['cheese','salsa']},
+ ing:[[125,'g','Rinderhack'],[100,'g','Reis (roh)'],[1,'TL','Taco-Gewürz (oder Paprika + Kreuzkümmel)'],[40,'g','Reibekäse'],[2,'EL','Salsa oder Sour Cream']],
+ steps:['Reis kochen.','Hack krümelig anbraten, Taco-Gewürz und 3 EL Wasser dazu, 2 Minuten einkochen.','Reis und Hack in die Box, Käse darüber.','Salsa extra mitnehmen und nach dem Aufwärmen drauf.']},
+{id:'mac-cheese-chicken',cat:'box',name:'Mac and Cheese mit Hähnchen',kcal:880,p:67,min:25,tags:['Hähnchen','Nudeln'],
+ dish:{base:'macCheese',prot:'chicken',g:['parsley']},
+ ing:[[110,'g','Makkaroni (roh)'],[150,'g','Hähnchenbrust, gewürfelt'],[150,'ml','Milch'],[50,'g','Cheddar oder Gouda, gerieben'],[1,'TL','Butter'],[null,'','Salz, Pfeffer, Paprikapulver']],
+ steps:['Makkaroni kochen.','Hähnchen würzen und in der Pfanne oder im Airfryer garen.','Butter im Topf schmelzen, Milch dazu und erwärmen.','Käse einrühren, bis eine glatte Soße entsteht.','Nudeln und Hähnchen unterheben.'],
+ tip:'Beim Aufwärmen einen Schuss Milch dazugeben, dann wird es wieder cremig.'},
+{id:'butter-chicken',cat:'box',name:'Butter Chicken mit Reis',kcal:775,p:44,min:30,tags:['Hähnchen','Reis'],
+ dish:{base:'rice',prot:'chickenCurry',g:['parsley']},
+ ing:[[150,'g','Hähnchenbrust, gewürfelt'],[100,'g','Reis (roh)'],[100,'g','passierte Tomaten'],[50,'ml','Sahne'],[10,'g','Butter'],[1,'TL','Garam Masala oder Currypulver']],
+ steps:['Reis kochen.','Hähnchen in Butter 5 Minuten anbraten.','Gewürz kurz mitrösten.','Tomaten und Sahne dazu, 10 Minuten sanft köcheln, salzen.','Mit Reis in die Box.'],
+ tip:'Mild, cremig, ohne Gemüse. Einer der beliebtesten Mealprep-Klassiker.'},
+{id:'gyros-reis',cat:'box',name:'Gyros mit Reis und Tzatziki',kcal:700,p:42,min:20,tags:['Fleisch','Reis'],
+ dish:{base:'rice',prot:'gyros',g:['dip']},
+ ing:[[150,'g','Putengyros (fertig gewürzt)'],[100,'g','Reis (roh)'],[1,'TL','Öl'],[80,'g','Tzatziki']],
+ steps:['Reis kochen.','Gyros in Öl bei hoher Hitze 6–8 Minuten knusprig braten.','Reis und Gyros in die Box.','Tzatziki in einem kleinen Extra-Döschen mitnehmen, kalt dazu essen.']},
+
+/* Abendessen */
+{id:'fisch-pommes',cat:'abend',name:'Airfryer-Fisch mit Pommes',kcal:650,p:45,min:20,tags:['Fisch','Airfryer'],
+ dish:{t:'plate',base:'none',prot:'breadedFish',g:['fries','dip','lemon']},
+ ing:[[200,'g','TK-Seelachsfilet (natur oder paniert)'],[200,'g','TK-Pommes'],[100,'g','Kräuterquark als Dip']],
+ steps:['Pommes bei 200 °C in den Airfryer.','Nach 8 Minuten den Fisch dazulegen.','Zusammen noch ca. 12 Minuten garen.','Mit Kräuterquark servieren.']},
+{id:'fischstaebchen',cat:'abend',name:'Fischstäbchen mit Püree',kcal:700,p:37,min:20,tags:['Fisch','Airfryer','Günstig'],
+ dish:{t:'plate',base:'none',prot:'fishSticks',g:['mash','peas']},
+ ing:[[8,'','Fischstäbchen','Fischstäbchen'],[1,'Portion','Kartoffelpüree (Pulver) mit Milch','Portionen'],[80,'g','TK-Erbsen (optional)']],
+ steps:['Fischstäbchen im Airfryer bei 200 °C 10–12 Minuten garen, einmal wenden.','Püree nach Packung mit Milch statt Wasser anrühren.','Erbsen kurz in der Mikrowelle erhitzen.']},
+{id:'ofen-lachs',cat:'abend',name:'Ofen-Lachs mit Kartoffeln',kcal:760,p:46,min:30,tags:['Fisch','Airfryer'],
+ dish:{t:'plate',base:'none',prot:'salmon',g:['potatoes','dip','parsley']},
+ ing:[[150,'g','Lachsfilet'],[300,'g','kleine Kartoffeln (Drillinge)'],[1,'EL','Öl'],[100,'g','Kräuterquark']],
+ steps:['Kartoffeln halbieren, mit Öl, Salz und Paprika mischen.','Im Airfryer bei 200 °C 15 Minuten garen.','Lachs dazulegen, alles zusammen 10 Minuten bei 190 °C.','Mit Kräuterquark servieren.']},
+{id:'lachs-bagel',cat:'abend',name:'Lachs-Frischkäse-Bagel',kcal:810,p:41,min:5,tags:['Fisch','Schnell'],
+ dish:{t:'plate',base:'none',prot:'bagels',g:['cucumber']},
+ ing:[[2,'','Bagels','Bagels'],[100,'g','Räucherlachs'],[60,'g','Frischkäse'],[null,'','Gurkenscheiben (optional)']],
+ steps:['Bagels halbieren und toasten.','Mit Frischkäse bestreichen.','Räucherlachs und Gurke drauf, pfeffern.']},
+{id:'thunfisch-reis',cat:'abend',name:'Thunfisch-Fried-Rice',kcal:800,p:58,min:15,tags:['Fisch','Reis','Ei'],
+ dish:{base:'friedRice',prot:'tuna',g:['peas','eggBits']},
+ ing:[[1,'Dose','Thunfisch','Dosen'],[250,'g','gekochter Reis (gern vom Vortag)'],[2,'','Eier','Eier'],[80,'g','TK-Erbsen'],[1,'EL','Öl'],[2,'EL','Sojasoße']],
+ steps:['Öl in der Pfanne stark erhitzen, Reis 3 Minuten anbraten.','Erbsen dazu, 2 Minuten mitbraten.','Reis zur Seite schieben, Eier hineinschlagen und verrühren.','Thunfisch und Sojasoße unterheben.'],
+ tip:'Kalter Reis vom Vortag wird am besten, frischer klebt.'},
+{id:'thunfisch-quesadilla',cat:'abend',name:'Thunfisch-Quesadilla',kcal:680,p:54,min:15,tags:['Fisch','Schnell'],
+ dish:{t:'plate',base:'none',prot:'quesadilla',g:['salsa','corn']},
+ ing:[[2,'','Tortilla-Wraps','Tortilla-Wraps'],[1,'Dose','Thunfisch','Dosen'],[50,'g','Reibekäse'],[2,'EL','Mais'],[null,'','Salsa zum Dippen']],
+ steps:['Thunfisch, Käse und Mais mischen.','Auf einen Wrap verteilen, zweiten drauflegen.','In der Pfanne ohne Öl je Seite 2–3 Minuten braten.','In Viertel schneiden, mit Salsa essen.']},
+{id:'wraps',cat:'abend',name:'Hähnchen-Wraps',kcal:690,p:48,min:20,tags:['Hähnchen','Airfryer'],
+ dish:{t:'plate',base:'none',prot:'wraps',g:['dip']},
+ ing:[[2,'','Tortilla-Wraps','Tortilla-Wraps'],[150,'g','Hähnchenbrust, in Streifen'],[40,'g','Reibekäse'],[2,'EL','Sweet-Chili- oder Joghurtsoße']],
+ steps:['Hähnchen würzen und im Airfryer bei 200 °C 10–12 Minuten garen.','Wraps mit Soße bestreichen, Hähnchen und Käse drauf.','Einrollen und 3 Minuten bei 200 °C knusprig machen.']},
+{id:'aglio-olio',cat:'abend',name:'Aglio e Olio mit Spiegelei',kcal:860,p:41,min:15,tags:['Ei','Nudeln','Günstig'],
+ dish:{t:'plate',base:'spaghetti',prot:'friedEgg',g:['parsley','parmesan']},
+ ing:[[120,'g','Spaghetti (roh)'],[1.5,'EL','Olivenöl'],[2,'','Knoblauchzehen','Knoblauchzehen'],[3,'','Eier','Eier'],[20,'g','Parmesan'],[null,'','Chiliflocken, Petersilie']],
+ steps:['Spaghetti kochen.','Knoblauch in Scheiben in Öl bei mittlerer Hitze goldgelb braten.','Spaghetti und etwas Nudelwasser in die Pfanne, Chili und Petersilie dazu.','Eier in einer zweiten Pfanne als Spiegeleier braten und obendrauf legen.']},
+{id:'ruehrei-toast',cat:'abend',name:'Rührei-Toast',kcal:690,p:41,min:10,tags:['Ei','Schnell'],
+ dish:{t:'plate',base:'none',prot:'toastEggs',g:['parsley']},
+ ing:[[4,'','Eier','Eier'],[3,'Scheiben','Vollkorntoast','Scheiben'],[1,'Scheibe','Käse','Scheiben'],[1,'TL','Butter']],
+ steps:['Eier verquirlen, salzen.','Butter bei mittlerer Hitze schmelzen, Eier langsam rühren.','Käse kurz vor Ende darauf schmelzen.','Auf getoastetem Brot servieren.']},
+{id:'tk-pizza',cat:'abend',name:'TK-Pizza',kcal:870,p:35,min:15,tags:['Schnell','Ofen'],
+ dish:{t:'plate',base:'none',prot:'pizza',g:[]},
+ ing:[[1,'','Tiefkühlpizza (z. B. Salami oder Tonno)','Tiefkühlpizzen'],[null,'','Extra: 1 Dose Thunfisch oder Kochschinken drauf']],
+ steps:['Ofen nach Packung vorheizen, meist 200–220 °C.','Extra-Belag vor dem Backen drauflegen, falls du willst.','10–15 Minuten backen, bis der Käse blubbert.'],
+ tip:'Mit Thunfisch oder Schinken obendrauf kommst du auf ca. 50 g Protein. Pizza Tonno hat davon schon von Haus aus mehr.'},
+{id:'pesto-mozzarella',cat:'abend',name:'Pesto-Mozzarella-Nudeln',kcal:900,p:41,min:15,tags:['Nudeln','Schnell','Vegetarisch'],
+ dish:{t:'plate',base:'calabrese',prot:'none',g:['mozzarella','basil']},
+ ing:[[125,'g','Nudeln (roh)'],[60,'g','Pesto (z. B. Barilla Pesto Calabrese)'],[125,'g','Mozzarella (1 Kugel)','g'],[null,'','Basilikum, Pfeffer']],
+ steps:['Nudeln kochen, etwas Nudelwasser aufheben.','Nudeln abgießen, Pesto und 2 EL Nudelwasser unterrühren.','Mozzarella in Stücke zupfen und untermischen, er schmilzt leicht an.','Pfeffern, fertig.']},
+{id:'bratkartoffeln',cat:'abend',name:'Bratkartoffeln mit Spiegeleiern',kcal:760,p:31,min:25,tags:['Kartoffeln','Ei'],
+ dish:{t:'plate',base:'none',prot:'friedEgg',g:['potatoes','bacon','parsley']},
+ ing:[[400,'g','vorgekochte Kartoffeln (Kühlregal oder vom Vortag)'],[1.5,'EL','Öl'],[3,'','Eier','Eier'],[30,'g','Speckwürfel (optional)'],[null,'','Salz, Pfeffer, Paprikapulver']],
+ steps:['Kartoffeln in Scheiben schneiden.','Öl in einer großen Pfanne stark erhitzen, Kartoffeln reinlegen.','10 Minuten braten, erst nach 5 Minuten das erste Mal wenden, dann werden sie knusprig.','Speck die letzten 3 Minuten mitbraten, würzen.','Spiegeleier daneben oder in einer zweiten Pfanne braten.']},
+{id:'kartoffelspalten-haehnchen',cat:'abend',name:'Kartoffelspalten mit Hähnchen',kcal:665,p:52,min:30,tags:['Kartoffeln','Hähnchen','Airfryer'],
+ dish:{t:'plate',base:'none',prot:'chicken',g:['potatoes','dip']},
+ ing:[[350,'g','Kartoffeln'],[1,'EL','Öl'],[150,'g','Hähnchenbrust'],[100,'g','Kräuterquark'],[null,'','Salz, Paprikapulver, Rosmarin']],
+ steps:['Kartoffeln waschen und in Spalten schneiden (Schale bleibt dran).','Mit Öl, Salz und Paprika mischen.','Im Airfryer bei 200 °C 20–25 Minuten garen, zwischendurch schütteln.','Hähnchen würzen und die letzten 12 Minuten mit in den Airfryer legen.','Mit Kräuterquark servieren.']},
+{id:'pellkartoffeln-quark',cat:'abend',name:'Pellkartoffeln mit Kräuterquark',kcal:710,p:51,min:25,tags:['Kartoffeln','Ei','Günstig'],
+ dish:{t:'plate',base:'none',prot:'friedEgg',g:['potatoes','dip','parsley']},
+ ing:[[400,'g','festkochende Kartoffeln'],[250,'g','Magerquark'],[1,'EL','Leinöl oder Olivenöl'],[2,'','Eier','Eier'],[null,'','TK-Kräuter, Salz, Pfeffer, Schuss Milch']],
+ steps:['Kartoffeln mit Schale in Salzwasser 20 Minuten kochen.','Quark mit Öl, Kräutern, Salz, Pfeffer und einem Schuss Milch glatt rühren.','Eier als Spiegeleier braten.','Kartoffeln halbieren, Quark und Eier dazu.'],
+ tip:'Ein Klassiker aus Deutschland: günstig, viel Protein und schnell gemacht.'},
+{id:'schnitzel-pommes',cat:'abend',name:'Schnitzel mit Pommes',kcal:750,p:34,min:20,tags:['Kartoffeln','Hähnchen','Airfryer'],
+ dish:{t:'plate',base:'none',prot:'breadedFish',g:['fries','lemon']},
+ ing:[[2,'','TK-Hähnchenschnitzel (paniert, ca. 200 g)','TK-Hähnchenschnitzel (paniert, ca. 200 g)'],[200,'g','TK-Pommes'],[null,'','Ketchup, Zitrone']],
+ steps:['Pommes bei 200 °C in den Airfryer.','Nach 8 Minuten die Schnitzel dazulegen.','Zusammen ca. 12 Minuten garen, Schnitzel einmal wenden.']},
+{id:'burger',cat:'abend',name:'Cheeseburger selbst gemacht',kcal:900,p:57,min:20,tags:['Hackfleisch','Schnell'],
+ dish:{t:'plate',base:'none',prot:'burger',g:['fries']},
+ ing:[[2,'','Burgerbrötchen','Burgerbrötchen'],[200,'g','Rinderhack (2 Patties)'],[2,'Scheiben','Cheddar','Scheiben'],[2,'EL','Burgersoße oder Ketchup']],
+ steps:['Hack in 2 Bällchen teilen, flach drücken (etwas größer als das Brötchen), salzen und pfeffern.','In einer heißen Pfanne je Seite 3–4 Minuten braten.','In der letzten Minute Käse drauflegen.','Brötchen kurz anrösten, Soße drauf, Patty rein.']},
+
+/* Frühstück */
+{id:'overnight-oats',cat:'frueh',name:'Overnight Oats',kcal:650,p:35,min:5,tags:['Abends vorbereiten'],
+ dish:{base:'oats',prot:'none',g:['banana','honey']},
+ ing:[[80,'g','Haferflocken'],[200,'ml','Milch'],[150,'g','Skyr'],[1,'','Banane','Bananen'],[1,'TL','Honig']],
+ steps:['Haferflocken, Milch und Skyr in einem Glas verrühren.','Über Nacht in den Kühlschrank.','Morgens Banane und Honig drauf.']},
+{id:'erdnuss-porridge',cat:'frueh',name:'Erdnuss-Porridge',kcal:745,p:37,min:8,tags:['Warm'],
+ dish:{base:'oats',prot:'none',g:['banana','pbDrizzle']},
+ ing:[[80,'g','Haferflocken'],[300,'ml','Milch'],[15,'g','Whey (Vanille)'],[1,'EL','Erdnussbutter'],[1,'','Banane','Bananen']],
+ steps:['Haferflocken mit Milch 4–5 Minuten köcheln, dabei rühren.','Vom Herd nehmen, Whey einrühren.','Banane und Erdnussbutter drauf.']},
+{id:'eier-brot',cat:'frueh',name:'Eier-Käse-Brot',kcal:560,p:33,min:10,tags:['Ei','Herzhaft'],
+ dish:{t:'plate',base:'none',prot:'toastEggs',g:['cheese']},
+ ing:[[3,'','Eier','Eier'],[2,'Scheiben','Vollkornbrot','Scheiben'],[1,'Scheibe','Käse','Scheiben'],[1,'TL','Butter']],
+ steps:['Eier als Rührei oder Spiegelei braten.','Brot mit Butter und Käse belegen.','Eier drauf, salzen und pfeffern.']},
+{id:'skyr-bowl',cat:'frueh',name:'Skyr-Granola-Bowl',kcal:560,p:33,min:3,tags:['Schnell'],
+ dish:{base:'quark',prot:'none',g:['granola','berries','honey']},
+ ing:[[250,'g','Skyr'],[50,'g','Granola'],[100,'g','Beeren (frisch oder TK)'],[1,'TL','Honig'],[null,'','½ Banane für +50 kcal']],
+ steps:['Skyr in eine Schüssel geben.','Granola und Beeren drauf.','Mit Honig beträufeln.']},
+{id:'pancakes',cat:'frueh',name:'Protein-Pancakes',kcal:675,p:39,min:20,tags:['Sonntag'],
+ dish:{t:'plate',base:'none',prot:'pancakes',g:['berries','honey']},
+ ing:[[80,'g','Haferflocken'],[2,'','Eier','Eier'],[1,'','Banane','Bananen'],[15,'g','Whey'],[100,'ml','Milch'],[0.5,'TL','Backpulver']],
+ steps:['Alles im Mixer zu einem glatten Teig mixen.','Pfanne mit wenig Öl auf mittlere Hitze bringen.','Kleine Pancakes ausbacken, wenden, wenn Bläschen kommen.','Mit Beeren, Skyr oder Ahornsirup essen.']},
+{id:'pb-toast',cat:'frueh',name:'Erdnuss-Bananen-Toast',kcal:745,p:28,min:3,tags:['Schnell'],
+ dish:{t:'plate',base:'none',prot:'toast',g:['banana','pbDrizzle']},
+ ing:[[3,'Scheiben','Toast','Scheiben'],[2,'EL','Erdnussbutter'],[1,'','Banane','Bananen'],[300,'ml','Milch zum Trinken']],
+ steps:['Toast toasten.','Mit Erdnussbutter bestreichen, Bananenscheiben drauf.','Ein Glas Milch dazu.']},
+{id:'toast-spiegelei',cat:'frueh',name:'4 Toast mit 4 Spiegeleiern',kcal:620,p:35,min:10,tags:['Ei','Herzhaft'],
+ dish:{t:'plate',base:'none',prot:'toastFriedEggs',g:[]},
+ ing:[[4,'Scheiben','Toast','Scheiben'],[4,'','Eier','Eier'],[1,'TL','Butter oder Öl'],[null,'','Salz, Pfeffer']],
+ steps:['Toast toasten.','Butter in der Pfanne bei mittlerer Hitze schmelzen.','Eier hineinschlagen, 3–4 Minuten braten, bis das Eiweiß fest ist.','Je ein Ei auf einen Toast, salzen und pfeffern.']},
+{id:'toast-ruehrei',cat:'frueh',name:'2 Toast mit 4 Rühreiern',kcal:475,p:31,min:10,tags:['Ei','Herzhaft'],
+ dish:{t:'plate',base:'none',prot:'toastEggs',g:['parsley']},
+ ing:[[2,'Scheiben','Toast','Scheiben'],[4,'','Eier','Eier'],[1,'TL','Butter'],[null,'','Salz, Pfeffer, optional 1 Scheibe Käse']],
+ steps:['Eier mit Salz verquirlen.','Butter bei mittlerer Hitze schmelzen, Eier hinein.','Langsam mit dem Pfannenwender schieben, bis sie gerade fest sind.','Auf den getoasteten Toast.'],
+ tip:'Mit Käse und einem Glas Milch kommst du auf ca. 750 kcal.'},
+{id:'broetchen-nutella',cat:'frueh',name:'2 Brötchen mit Nutella',kcal:475,p:12,min:3,tags:['Süß','Schnell'],
+ dish:{t:'plate',base:'none',prot:'rolls',g:[]},
+ ing:[[2,'','helle Brötchen','helle Brötchen'],[40,'g','Nutella (ca. 2 EL)'],[null,'','optional Butter darunter']],
+ steps:['Brötchen aufschneiden, auf Wunsch kurz aufbacken.','Mit Nutella bestreichen.'],
+ tip:'Wenig Protein. Trink ein Glas Milch (300 ml) dazu, dann sind es ca. 670 kcal und 22 g Protein.'},
+
+/* Shakes & Quark */
+{id:'shake-klassik',cat:'shake',name:'Aufbau-Shake Klassik',kcal:700,p:45,min:5,tags:['Shake','Creatin'],
+ dish:{t:'glass',color:'#E8D3AE',foam:'#F5EBD8',g:['bananaRim']},
+ ing:[[300,'ml','Milch (3,5 %)'],[30,'g','Whey (Vanille oder Schoko)'],[50,'g','zarte Haferflocken'],[1,'','Banane','Bananen'],[1,'EL','Erdnussbutter'],[5,'g','Creatin']],
+ steps:['Alles in den Mixer, 30 Sekunden mixen.','In eine dichte Flasche füllen, ab in den Kühlschrank.','Morgens schütteln und mitnehmen.']},
+{id:'shake-schoko',cat:'shake',name:'Schoko-Erdnuss-Shake',kcal:680,p:48,min:5,tags:['Shake','Creatin'],
+ dish:{t:'glass',color:'#8E5F42',foam:'#B98B6B',g:[]},
+ ing:[[300,'ml','Milch (3,5 %)'],[30,'g','Whey (Schoko)'],[50,'g','zarte Haferflocken'],[2,'EL','Erdnussbutter'],[5,'g','Creatin']],
+ steps:['Alles in den Mixer, 30 Sekunden mixen.','Abends vorbereiten, im Kühlschrank lagern.']},
+{id:'shake-beere',cat:'shake',name:'Beeren-Vanille-Shake',kcal:640,p:56,min:5,tags:['Shake','Creatin'],
+ dish:{t:'glass',color:'#C66A97',foam:'#E9B6CF',g:['berryRim']},
+ ing:[[300,'ml','Milch (3,5 %)'],[30,'g','Whey (Vanille)'],[150,'g','Skyr'],[100,'g','TK-Beeren'],[40,'g','zarte Haferflocken'],[1,'TL','Honig'],[5,'g','Creatin']],
+ steps:['Alles in den Mixer, 30–40 Sekunden mixen.','Wird dicker als die anderen, eventuell etwas Milch nachgießen.']},
+{id:'shake-kaffee',cat:'shake',name:'Iced-Coffee-Shake',kcal:565,p:41,min:5,tags:['Shake','Creatin'],
+ dish:{t:'glass',color:'#C29C77',foam:'#E6D3BE',g:[]},
+ ing:[[300,'ml','Milch (3,5 %)'],[1,'TL','Instantkaffee oder 1 Espresso'],[30,'g','Whey (Vanille)'],[40,'g','zarte Haferflocken'],[1,'','Banane','Bananen'],[5,'g','Creatin']],
+ steps:['Kaffee in 2 EL heißem Wasser auflösen.','Mit allem anderen mixen.','Kalt mitnehmen, ersetzt den Kaffee vor der Arbeit.']},
+{id:'quark-beeren',cat:'shake',name:'Quark-Box Beeren',kcal:560,p:52,min:5,tags:['Quark','Schule'],
+ dish:{base:'quark',prot:'none',g:['oatBits','berries','honey']},
+ ing:[[250,'g','Magerquark'],[15,'g','Whey (Vanille)'],[50,'g','Haferflocken'],[100,'ml','Milch'],[100,'g','TK-Beeren'],[1,'TL','Honig']],
+ steps:['Quark, Whey und Milch glatt rühren.','Haferflocken unterheben.','Beeren obendrauf, Box zu, über Nacht in den Kühlschrank.'],
+ tip:'Die TK-Beeren tauen über Nacht auf und färben den Quark.'},
+{id:'quark-schoko',cat:'shake',name:'Quark-Box Schoko-Banane',kcal:530,p:52,min:5,tags:['Quark','Schule'],
+ dish:{base:'chocQuark',prot:'none',g:['banana','oatBits']},
+ ing:[[250,'g','Magerquark'],[15,'g','Whey (Schoko)'],[50,'g','Haferflocken'],[100,'ml','Milch'],[0.5,'','Banane in Scheiben','Bananen']],
+ steps:['Quark, Whey und Milch glatt rühren.','Haferflocken unterheben.','Bananenscheiben drauf, Box zu.']},
+{id:'quark-apfel',cat:'shake',name:'Quark-Box Apfelkuchen',kcal:530,p:52,min:5,tags:['Quark','Schule'],
+ dish:{base:'quark',prot:'none',g:['apple','cinnamon','oatBits']},
+ ing:[[250,'g','Magerquark'],[15,'g','Whey (Vanille oder Cookies)'],[50,'g','Haferflocken'],[100,'ml','Milch'],[1,'','kleiner Apfel, gewürfelt','kleine Äpfel'],[null,'','Zimt']],
+ steps:['Quark, Whey und Milch glatt rühren.','Haferflocken unterheben.','Apfelwürfel drauf, kräftig Zimt darüber.']},
+{id:'quark-erdnuss',cat:'shake',name:'Quark-Box Erdnuss',kcal:570,p:56,min:5,tags:['Quark','Schule'],
+ dish:{base:'chocQuark',prot:'none',g:['pbDrizzle','oatBits']},
+ ing:[[250,'g','Magerquark'],[15,'g','Whey (Schoko)'],[50,'g','Haferflocken'],[100,'ml','Milch'],[1,'EL','Erdnussbutter']],
+ steps:['Quark, Whey und Milch glatt rühren.','Haferflocken unterheben.','Erdnussbutter obendrauf.']}
+];
+
+/* ---------- Illustrationen ---------- */
+function hash(s){let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619)}return h>>>0}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const CX=120, CY=90;
+
+function inCircle(r,R,cx=CX,cy=CY){const a=r()*Math.PI*2,d=Math.sqrt(r())*R;return [cx+Math.cos(a)*d, cy+Math.sin(a)*d]}
+function inSector(r,R,a0,a1,cx=CX,cy=CY){const a=a0+r()*(a1-a0),d=(0.25+0.75*Math.sqrt(r()))*R;return [cx+Math.cos(a)*d, cy+Math.sin(a)*d]}
+const deg=()=>0;
+
+function base(type,r,R){
+  let s='';
+  const circ=(fill)=>`<circle cx="${CX}" cy="${CY}" r="${R}" fill="${fill}"/>`;
+  const grains=(n,cols,rx,ry)=>{let o='';for(let i=0;i<n;i++){const[x,y]=inCircle(r,R-3);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${cols[i%cols.length]}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o};
+  const curls=(n,col,w=5)=>{let o='';for(let i=0;i<n;i++){const[x,y]=inCircle(r,R-8);const a=r()*Math.PI*2,l=9+r()*6;const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l;const mx=(x+x2)/2+Math.cos(a+1.57)*5,my=(y+y2)/2+Math.sin(a+1.57)*5;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`}return o};
+  switch(type){
+    case 'rice': return circ('#EFE9DA')+grains(130,['#FFFFFF','#F7F2E6','#E6DECB'],3.4,1.5);
+    case 'friedRice': return circ('#E4CC93')+grains(120,['#F2DFAE','#E9CF8E','#D8B56E'],3.4,1.5);
+    case 'pasta': return circ('#E3BC5E')+curls(46,'#F1D07D',6)+curls(20,'#D3A443',3);
+    case 'redPasta': return circ('#B9452F')+curls(40,'#EDC56A',6)+curls(14,'#C9563C',3);
+    case 'greenPasta': return circ('#D7B65A')+curls(44,'#EBCB72',6)+grains(40,['#4E8A3A','#3F7530'],2.2,1.6);
+    case 'bake': return circ('#B9452F')+curls(34,'#EDC56A',6)+grains(16,['#F2C14E','#E9B23B'],12,8);
+    case 'gnocchi': {let o=circ('#CFA65A');for(let i=0;i<24;i++){const[x,y]=inCircle(r,R-9);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="5.5" fill="#F1DFA8" stroke="#D4B66E" stroke-width="1.5" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o}
+    case 'quark': return circ('#F7F5EE')+`<circle cx="${CX-12}" cy="${CY-10}" r="${R*0.55}" fill="#FFFFFF" opacity=".6"/>`;
+    case 'chocQuark': return circ('#C9A88E')+`<circle cx="${CX-12}" cy="${CY-10}" r="${R*0.5}" fill="#D6B9A2" opacity=".7"/>`;
+    case 'oats': return circ('#E3CFA6')+grains(70,['#D3BB8A','#EADBB9','#C9AE7A'],3.5,2.4);
+    case 'spaghetti': {let o='';for(let i=0;i<26;i++){const rr=8+r()*34;const a=r()*6.28;o+=`<path d="M${(CX+Math.cos(a)*rr).toFixed(1)} ${(CY+Math.sin(a)*rr).toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${(CX+Math.cos(a+1.6)*rr).toFixed(1)} ${(CY+Math.sin(a+1.6)*rr).toFixed(1)}" stroke="${i%3?'#EDC86F':'#D9AE4C'}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`}return o}
+    case 'mash': return '';
+    case 'macCheese': return circ('#E7A93B')+curls(44,'#F6CB5A',6)+curls(16,'#D08E25',3);
+    case 'calabrese': return circ('#D2703A')+curls(44,'#F0BE6A',6)+curls(16,'#C25A2C',3);
+    default: return '';
+  }
+}
+
+function protein(type,r,R){
+  let o='';
+  const sideA=-1.0, sideB=1.3; // rechte Seite
+  switch(type){
+    case 'salmon': case 'salmonGlaze': {
+      const glaze=type==='salmonGlaze';
+      [[CX+22,CY-14,-18],[CX+28,CY+18,12]].forEach(([x,y,rot])=>{
+        o+=`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-15" width="52" height="30" rx="9" fill="${glaze?'#D9703F':'#EE8E62'}"/>`+
+          `<rect x="-26" y="-15" width="52" height="9" rx="6" fill="${glaze?'#9F4520':'#F7B08A'}" opacity=".85"/>`+
+          [-14,-4,6,16].map(dx=>`<path d="M${dx} -12 L${dx-7} 12" stroke="${glaze?'#F2A77D':'#FBD0B8'}" stroke-width="2" stroke-linecap="round"/>`).join('')+`</g>`});
+      return o}
+    case 'salmonBits': for(let i=0;i<11;i++){const[x,y]=inSector(r,R-10,sideA,sideB);o+=`<rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" rx="3" fill="#F0956A" stroke="#D27146" stroke-width="1.2" transform="rotate(${(r()*90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o;
+    case 'chicken': case 'chickenGlaze': case 'chickenCurry': {
+      const f={chicken:['#EFD3A5','#C98E4D'],chickenGlaze:['#D7773C','#A9502A'],chickenCurry:['#E9B04B','#C2832A']}[type];
+      if(type==='chickenCurry') o+=`<path d="M${CX} ${CY-R} A${R} ${R} 0 0 1 ${CX} ${CY+R} Z" fill="#E3A23B"/>`;
+      for(let i=0;i<10;i++){const[x,y]=inSector(r,R-10,sideA,sideB);o+=`<rect x="${(x-7).toFixed(1)}" y="${(y-7).toFixed(1)}" width="14" height="14" rx="3.5" fill="${f[0]}" stroke="${f[1]}" stroke-width="2" transform="rotate(${(r()*90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o}
+    case 'tuna': for(let i=0;i<18;i++){const[x,y]=inSector(r,R-8,sideA,sideB);const rr=3+r()*3.5;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${i%2?'#D9B39C':'#C79579'}"/>`}return o;
+    case 'shrimp': for(let i=0;i<7;i++){const[x,y]=inSector(r,R-12,sideA,sideB);const a=(r()*360).toFixed(0);o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})"><path d="M-7 -2 A8 8 0 1 0 6 -6" stroke="#EE9370" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-7 -2 A8 8 0 1 0 6 -6" stroke="#FBD3C0" stroke-width="2" fill="none" stroke-dasharray="3 3"/></g>`}return o;
+    case 'whiteFish': return `<g transform="translate(${CX+24} ${CY}) rotate(-10)"><rect x="-30" y="-20" width="60" height="40" rx="12" fill="#F6F0E6" stroke="#E2D4BE" stroke-width="2"/>${[-16,-4,8,20].map(d=>`<path d="M${d} -16 Q${d-6} 0 ${d} 16" stroke="#E5D7C2" stroke-width="2" fill="none"/>`).join('')}</g>`;
+    case 'breadedFish': return `<g transform="translate(${CX+18} ${CY-18}) rotate(-12)"><rect x="-38" y="-17" width="76" height="34" rx="14" fill="#E0A848" stroke="#C88A2E" stroke-width="2"/>${Array.from({length:14},()=>`<circle cx="${(-30+r()*60).toFixed(1)}" cy="${(-11+r()*22).toFixed(1)}" r="1.6" fill="#B8782A"/>`).join('')}</g>`;
+    case 'fishSticks': for(let i=0;i<6;i++){o+=`<rect x="${CX-8}" y="${CY-44+i*13}" width="44" height="11" rx="3" fill="#E2A446" stroke="#C3832B" stroke-width="1.5" transform="rotate(-8 ${CX+14} ${CY})"/>`}return o;
+    case 'friedEgg': return [[CX+16,CY-10],[CX-14,CY+14]].map(([x,y])=>`<path d="M${x-22} ${y} C${x-24} ${y-20} ${x+4} ${y-26} ${x+18} ${y-12} C${x+28} ${y} ${x+14} ${y+22} ${x-4} ${y+18} C${x-16} ${y+16} ${x-21} ${y+10} ${x-22} ${y} Z" fill="#FFFFFF" stroke="#ECE6D8" stroke-width="1.5"/><circle cx="${x}" cy="${y-1}" r="8" fill="#F4B526"/><circle cx="${x-2.5}" cy="${y-3.5}" r="2.2" fill="#FBD873"/>`).join('');
+    case 'toastEggs': case 'toast': {
+      o+=[[CX-30,CY-4,-8],[CX+4,CY+10,6]].map(([x,y,rot])=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-25" width="52" height="50" rx="10" fill="#C98B45"/><rect x="-21" y="-19" width="42" height="40" rx="7" fill="#EDCB8E"/></g>`).join('');
+      if(type==='toastEggs'){for(let i=0;i<14;i++){const x=CX-30+r()*58,y=CY-14+r()*34;o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5+r()*5).toFixed(1)}" ry="${(4+r()*3).toFixed(1)}" fill="${i%2?'#F7D654':'#FAE385'}"/>`}}
+      return o}
+    case 'pancakes': for(let i=0;i<4;i++){o+=`<circle cx="${CX+4-i*2}" cy="${CY+10-i*7}" r="38" fill="${i%2?'#D79F55':'#E2B163'}" stroke="#B97E35" stroke-width="1.5"/>`}o+=`<circle cx="${CX-4}" cy="${CY-14}" r="30" fill="#E8BC70"/>`;return o;
+    case 'bagels': return [[CX-26,CY-8],[CX+26,CY+10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="30" fill="#C88C44"/><circle cx="${x}" cy="${y}" r="24" fill="#F5F1E8"/><path d="M${x-20} ${y-6} q8 -10 18 -2 q8 8 18 -2 l0 14 q-10 10 -18 2 q-10 -8 -18 2 Z" fill="#F29882"/><path d="M${x-14} ${y} q6 -4 12 0" stroke="#FCCCBE" stroke-width="2" fill="none"/><circle cx="${x}" cy="${y}" r="6" fill="#C88C44"/>`).join('');
+    case 'wraps': return [[CX-6,CY-16,-10],[CX+8,CY+16,-4]].map(([x,y,rot])=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-44" y="-16" width="88" height="32" rx="16" fill="#F1DDAE" stroke="#D3B678" stroke-width="2"/>${[-26,-8,10,28].map(d=>`<path d="M${d} -14 L${d+6} 14" stroke="#C99E5A" stroke-width="2.5" stroke-linecap="round"/>`).join('')}<ellipse cx="44" cy="0" rx="6" ry="13" fill="#EFD3A5" stroke="#C98E4D" stroke-width="1.5"/></g>`).join('');
+    case 'bolo': {o+=`<path d="M${CX-30} ${CY-4} C${CX-34} ${CY-34} ${CX+20} ${CY-42} ${CX+34} ${CY-12} C${CX+46} ${CY+16} ${CX+10} ${CY+40} ${CX-14} ${CY+30} C${CX-30} ${CY+22} ${CX-28} ${CY+10} ${CX-30} ${CY-4} Z" fill="#B53A26"/>`;for(let i=0;i<34;i++){const[x,y]=inCircle(r,30,CX+2,CY);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2+r()*2.5).toFixed(1)}" fill="${i%2?'#7A3A22':'#8E4A2C'}"/>`}return o}
+    case 'mince': for(let i=0;i<40;i++){const[x,y]=inSector(r,R-8,sideA,sideB);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.2+r()*2.6).toFixed(1)}" fill="${['#7A3F22','#8E4A2C','#A35B34'][i%3]}"/>`}return o;
+    case 'gyros': for(let i=0;i<12;i++){const[x,y]=inSector(r,R-12,sideA,sideB);o+=`<rect x="${(x-11).toFixed(1)}" y="${(y-3.5).toFixed(1)}" width="22" height="7" rx="3" fill="${i%2?'#B8743A':'#9C5A2B'}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o;
+    case 'pizza': {o+=`<circle cx="${CX}" cy="${CY}" r="64" fill="#D49B4E"/><circle cx="${CX}" cy="${CY}" r="55" fill="#C4432E"/>`;for(let i=0;i<22;i++){const[x,y]=inCircle(r,48);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(7+r()*6).toFixed(1)}" ry="${(5+r()*4).toFixed(1)}" fill="${i%2?'#F6DC8A':'#F3D06A'}"/>`}for(let i=0;i<9;i++){const[x,y]=inCircle(r,44);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#B23A35"/><circle cx="${(x-2).toFixed(1)}" cy="${(y-2).toFixed(1)}" r="1.5" fill="#E58A80"/>`}for(let k=0;k<4;k++){const a=k*Math.PI/4;o+=`<path d="M${(CX+Math.cos(a)*64).toFixed(1)} ${(CY+Math.sin(a)*64).toFixed(1)} L${(CX-Math.cos(a)*64).toFixed(1)} ${(CY-Math.sin(a)*64).toFixed(1)}" stroke="#A8702F" stroke-width="1.2" opacity=".6"/>`}return o}
+    case 'burger': return [[CX+14,CY-14],[CX+30,CY+26]].map(([x,y])=>`<circle cx="${x}" cy="${y+3}" r="31" fill="#7A3F22"/><circle cx="${x}" cy="${y}" r="30" fill="#D08B3C"/><path d="M${x-30} ${y+2} q15 10 30 0 q15 -10 30 0" stroke="#F2C14E" stroke-width="5" fill="none"/><circle cx="${x-4}" cy="${y-6}" r="22" fill="#DE9D4C" opacity=".6"/>${Array.from({length:10},()=>`<ellipse cx="${(x-18+r()*36).toFixed(1)}" cy="${(y-18+r()*26).toFixed(1)}" rx="1.8" ry="1" fill="#FFF4D6"/>`).join('')}`).join('');
+    case 'rolls': return [[CX-26,CY-6,-12],[CX+26,CY+8,10]].map(([x,y,rot])=>`<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse rx="30" ry="24" fill="#C98B45"/><ellipse rx="25" ry="19" fill="#F3E2BE"/><path d="M-18 -6 q10 -8 20 -2 q10 6 16 -2 l0 14 q-10 10 -20 4 q-8 -4 -16 2 Z" fill="#5A3420"/></g>`).join('');
+    case 'toastFriedEggs': {o+=[[CX-30,CY-24],[CX+24,CY-24],[CX-30,CY+26],[CX+24,CY+26]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-24" y="-23" width="48" height="46" rx="9" fill="#C98B45"/><rect x="-19" y="-18" width="38" height="36" rx="6" fill="#EDCB8E"/><path d="M-15 0 C-16 -13 2 -17 11 -8 C17 0 9 14 -3 12 C-11 11 -14 7 -15 0 Z" fill="#FFFFFF"/><circle cx="-1" cy="-1" r="6" fill="#F4B526"/></g>`).join('');return o}
+    case 'quesadilla': {const segs=[[0,1.2],[1.6,2.8],[3.2,4.4],[4.8,6.0]];return segs.map(([a0,a1])=>{const R2=46,x0=CX,y0=CY;return `<path d="M${x0} ${y0} L${(x0+Math.cos(a0)*R2).toFixed(1)} ${(y0+Math.sin(a0)*R2).toFixed(1)} A${R2} ${R2} 0 0 1 ${(x0+Math.cos(a1)*R2).toFixed(1)} ${(y0+Math.sin(a1)*R2).toFixed(1)} Z" fill="#EBC77F" stroke="#C99A48" stroke-width="2"/>`}).join('')+Array.from({length:12},()=>{const[x,y]=inCircle(r,38);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#B8862E"/>`}).join('')}
+    default: return '';
+  }
+}
+
+function garnish(type,r,R,plate){
+  let o='';const dots=(n,rad,cols,area=R-6,stroke)=>{let s='';for(let i=0;i<n;i++){const[x,y]=area==='left'?inSector(r,R-8,1.9,4.4):inCircle(r,area);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${cols[i%cols.length]}"${stroke?` stroke="${stroke}" stroke-width="1"`:''}/>`}return s};
+  switch(type){
+    case 'edamame': for(let i=0;i<14;i++){const[x,y]=inSector(r,R-8,1.9,4.4);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3.6" fill="#8CC152" stroke="#6A9A35" stroke-width="1" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o;
+    case 'peas': return dots(18,3.6,['#7CB342','#8BC34A'],'left','#5E8E2E');
+    case 'corn': for(let i=0;i<20;i++){const[x,y]=inSector(r,R-8,1.9,4.4);o+=`<rect x="${(x-2.5).toFixed(1)}" y="${(y-2.5).toFixed(1)}" width="5" height="5" rx="1.5" fill="#F6CC35"/>`}return o;
+    case 'tomato': for(let i=0;i<5;i++){const[x,y]=inCircle(r,R-14);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="#DF4F39"/><circle cx="${(x-2).toFixed(1)}" cy="${(y-2).toFixed(1)}" r="2" fill="#F59A88"/>`}return o;
+    case 'basil': case 'spinach': {const c=type==='basil'?'#3E8E41':'#2C6A33';for(let i=0;i<5;i++){const[x,y]=inCircle(r,R-12);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="3.8" fill="${c}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o}
+    case 'parsley': return dots(26,1.6,['#3E8E41','#2E7D32']);
+    case 'parmesan': for(let i=0;i<26;i++){const[x,y]=inCircle(r,R-6);o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="3" height="1.6" fill="#FAF0C8"/>`}return o;
+    case 'sesame': for(let i=0;i<26;i++){const[x,y]=inCircle(r,R-6);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.6" ry=".9" fill="${i%6?'#FFF4D6':'#2D2A26'}"/>`}return o;
+    case 'lemon': {const x=CX-40,y=CY-30;return `<circle cx="${x}" cy="${y}" r="13" fill="#F6D53F"/><circle cx="${x}" cy="${y}" r="10.5" fill="#FBEA90"/>${[0,1,2,3,4,5].map(k=>`<path d="M${x} ${y} L${(x+Math.cos(k*1.047)*10).toFixed(1)} ${(y+Math.sin(k*1.047)*10).toFixed(1)}" stroke="#F6D53F" stroke-width="1.2"/>`).join('')}`}
+    case 'berries': for(let i=0;i<12;i++){const[x,y]=inCircle(r,R-12);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4+r()*2).toFixed(1)}" fill="${['#4B2F7A','#B5174F','#33418F','#7A1E3A'][i%4]}"/>`}return o;
+    case 'banana': for(let i=0;i<7;i++){const[x,y]=inCircle(r,R-14);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#F7E9A8" stroke="#E2CC75" stroke-width="1.2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#C9B26A"/>`}return o;
+    case 'apple': for(let i=0;i<10;i++){const[x,y]=inCircle(r,R-12);o+=`<rect x="${(x-4).toFixed(1)}" y="${(y-4).toFixed(1)}" width="8" height="8" rx="2" fill="#F4E6B8" stroke="#C0392B" stroke-width="1.6"/>`}return o;
+    case 'cinnamon': return dots(30,1.3,['#8D4E25','#A8623A']);
+    case 'oatBits': for(let i=0;i<34;i++){const[x,y]=inCircle(r,R-6);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3" ry="2" fill="${i%2?'#D9C496':'#C7AE7C'}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o;
+    case 'granola': for(let i=0;i<14;i++){const[x,y]=inSector(r,R-8,-0.6,1.8);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3+r()*3).toFixed(1)}" fill="${i%2?'#C08A45':'#A97232'}"/>`}return o;
+    case 'honey': case 'pbDrizzle': {const c=type==='honey'?'#E6A11A':'#A86A2C';let d=`M${CX-R+14} ${CY-14}`;for(let k=0;k<6;k++){d+=` q 8 ${k%2?-14:14} 16 0`}return `<path d="${d}" stroke="${c}" stroke-width="${type==='honey'?3:4}" fill="none" stroke-linecap="round" opacity=".9"/>`}
+    case 'eggBits': for(let i=0;i<10;i++){const[x,y]=inCircle(r,R-10);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3.5" fill="${i%2?'#F7D654':'#FFF7DA'}"/>`}return o;
+    case 'cheese': for(let i=0;i<8;i++){const[x,y]=inCircle(r,R-14);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="7" fill="#F2C14E" opacity=".9"/>`}return o;
+    case 'cucumber': return [[CX-50,CY+34],[CX-34,CY+44],[CX-56,CY+50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#C9E39A" stroke="#4E7D31" stroke-width="2"/>`).join('');
+    case 'fries': for(let i=0;i<14;i++){const x=CX-58+r()*48,y=CY+4+r()*34;o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="5" height="30" rx="2" fill="#F2C24E" stroke="#D9A231" stroke-width="1" transform="rotate(${(60+r()*60).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o;
+    case 'potatoes': for(let i=0;i<8;i++){const x=CX-50+r()*40,y=CY-10+r()*50;o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="8.5" fill="#EBC46B" stroke="#BE8F37" stroke-width="2"/>`}return o;
+    case 'mash': return `<path d="M${CX-62} ${CY+6} C${CX-64} ${CY-26} ${CX-22} ${CY-34} ${CX-12} ${CY-6} C${CX-4} ${CY+24} ${CX-30} ${CY+42} ${CX-50} ${CY+34} C${CX-60} ${CY+28} ${CX-62} ${CY+18} ${CX-62} ${CY+6} Z" fill="#F4E6B7"/><path d="M${CX-48} ${CY} q8 -10 18 0 q-8 10 -18 0" stroke="#E2CF92" stroke-width="2" fill="none"/>`;
+    case 'dip': {const x=CX-50,y=CY-36;return `<circle cx="${x}" cy="${y}" r="15" fill="#FFFFFF" stroke="#D9D4C6" stroke-width="2"/><circle cx="${x}" cy="${y}" r="11" fill="#EEF0DE"/>${[0,1,2,3,4].map(k=>`<circle cx="${(x-6+r()*12).toFixed(1)}" cy="${(y-6+r()*12).toFixed(1)}" r="1.2" fill="#3E8E41"/>`).join('')}`}
+    case 'mozzarella': for(let i=0;i<8;i++){const[x,y]=inCircle(r,R-14);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(7+r()*3).toFixed(1)}" ry="${(6+r()*2).toFixed(1)}" fill="#FBFAF4" stroke="#E7E1D0" stroke-width="1"/>`}return o;
+    case 'bacon': for(let i=0;i<14;i++){const x=CX-50+r()*40,y=CY-10+r()*50;o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="6" height="6" rx="1.5" fill="#C0533F" stroke="#F2C2B2" stroke-width="1"/>`}return o;
+    case 'salsa': {const x=CX-56,y=CY-38;return `<circle cx="${x}" cy="${y}" r="15" fill="#FFFFFF" stroke="#D9D4C6" stroke-width="2"/><circle cx="${x}" cy="${y}" r="11" fill="#C9432D"/>${[0,1,2,3,4,5].map(()=>`<circle cx="${(x-6+r()*12).toFixed(1)}" cy="${(y-6+r()*12).toFixed(1)}" r="1.6" fill="#F08A6E"/>`).join('')}`}
+    default: return '';
+  }
+}
+
+function glassSVG(d){
+  const top=34,bot=158,l=86,rr=154;
+  const lb=93,rb=147, ly=56;
+  const lx=l+(lb-l)*((ly-top)/(bot-top)), rx=rr-(rr-rb)*((ly-top)/(bot-top));
+  let extra='';
+  if(d.g.includes('bananaRim')) extra=`<circle cx="${rr-2}" cy="${top+2}" r="13" fill="#F7E9A8" stroke="#E2CC75" stroke-width="2"/><circle cx="${rr-2}" cy="${top+2}" r="3" fill="#C9B26A"/>`;
+  if(d.g.includes('berryRim')) extra=`<circle cx="${rr-6}" cy="${top-2}" r="7" fill="#B5174F"/><circle cx="${rr+5}" cy="${top+4}" r="6" fill="#4B2F7A"/>`;
+  return `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+  <ellipse cx="120" cy="164" rx="44" ry="6" fill="#000000" opacity=".08"/>
+  <rect x="128" y="10" width="7" height="60" rx="3" fill="#3C7C5C" transform="rotate(14 131 40)"/>
+  <path d="M${lx.toFixed(1)} ${ly} L${rx.toFixed(1)} ${ly} L${rb} ${bot} L${lb} ${bot} Z" fill="${d.color}"/>
+  <path d="M${lx.toFixed(1)} ${ly} L${rx.toFixed(1)} ${ly} L${(rx-1).toFixed(1)} ${ly+8} L${(lx+1).toFixed(1)} ${ly+8} Z" fill="${d.foam}"/>
+  <path d="M${l} ${top} L${rr} ${top} L${rb} ${bot} L${lb} ${bot} Z" fill="#FFFFFF" fill-opacity=".18" stroke="var(--plate-edge)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M${l+10} ${top+14} L${lb+8} ${bot-14}" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  ${extra}
+</svg>`;
+}
+
+function dishSVG(rec){
+  const d=rec.dish;
+  if(d.t==='glass') return glassSVG(d);
+  const r=rng(hash(rec.id));
+  const plate=d.t==='plate';
+  const outer=plate?80:74, inner=plate?70:60;
+  let s=`<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">`;
+  s+=`<ellipse cx="${CX+4}" cy="${CY+8}" rx="${outer}" ry="${outer}" fill="#000000" opacity=".07"/>`;
+  s+=`<circle cx="${CX}" cy="${CY}" r="${outer}" fill="var(--plate)" stroke="var(--plate-edge)" stroke-width="2"/>`;
+  if(plate) s+=`<circle cx="${CX}" cy="${CY}" r="${inner}" fill="none" stroke="var(--plate-edge)" stroke-width="1" opacity=".6"/>`;
+  else s+=`<circle cx="${CX}" cy="${CY}" r="${inner+3}" fill="none" stroke="var(--plate-edge)" stroke-width="1.5" opacity=".7"/>`;
+  s+=`<clipPath id="c-${rec.id}"><circle cx="${CX}" cy="${CY}" r="${inner}"/></clipPath><g clip-path="url(#c-${rec.id})">`;
+  s+=base(d.base,r,inner);
+  const pre=['mash','fries','potatoes','dip','salsa','cucumber'];
+  d.g.filter(g=>pre.includes(g)).forEach(g=>s+=garnish(g,r,inner,plate));
+  s+=protein(d.prot,r,inner);
+  d.g.filter(g=>!pre.includes(g)).forEach(g=>s+=garnish(g,r,inner,plate));
+  s+=`</g></svg>`;
+  return s;
+}
+
+/* ---------- Zustand ---------- */
+let favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem('mp-favs')||'[]'))}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem('mp-favs',JSON.stringify([...favs]))}catch(e){}};
+let tab='plan', filter='Alle';
+try{tab=localStorage.getItem('mp-tab')||'plan'}catch(e){}
+if(!CATS.find(c=>c.id===tab)) tab='plan';
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+
+function renderTabs(){
+  const el=document.getElementById('tabs');
+  el.innerHTML=CATS.map(c=>{const n=R.filter(x=>x.cat===c.id).length;return `<button class="tab" role="tab" id="tab-${c.id}" aria-selected="${c.id===tab}" data-tab="${c.id}">${c.name}${n?`<small>${n}</small>`:''}</button>`}).join('');
+  el.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;filter='Alle';try{localStorage.setItem('mp-tab',tab)}catch(e){};renderTabs();render();window.scrollTo({top:0})});
+}
+
+function render(){
+  const main=document.getElementById('main');
+  const cat=CATS.find(c=>c.id===tab);
+  if(tab==='basics'){main.innerHTML=basicsHTML();return}
+  if(tab==='plan'){renderPlan();return}
+  const items=R.filter(x=>x.cat===tab);
+  const tagSet=['Alle',...new Set(items.flatMap(x=>x.tags)),'Gemerkt'];
+  const shown=items.filter(x=>filter==='Alle'||(filter==='Gemerkt'?favs.has(x.id):x.tags.includes(filter)));
+  main.innerHTML=`<div class="sectionhead"><div><h2>${cat.name}</h2><p>${cat.desc}</p></div>
+    <div class="filters">${tagSet.map(t=>`<button class="chip" aria-pressed="${t===filter}" data-f="${esc(t)}">${t==='Gemerkt'?`Gemerkt (${items.filter(x=>favs.has(x.id)).length})`:esc(t)}</button>`).join('')}</div></div>
+    <div class="grid">${shown.length?shown.map(cardHTML).join(''):`<p class="empty">${filter==='Gemerkt'?'Noch nichts gemerkt. Tippe auf das Herz an einem Gericht.':'Keine Gerichte für diesen Filter.'}</p>`}</div>`;
+  main.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+  main.querySelectorAll('.card').forEach(c=>{
+    c.onclick=e=>{if(e.target.closest('.fav'))return;openDetail(c.dataset.id)};
+    c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('.fav')){e.preventDefault();openDetail(c.dataset.id)}};
+  });
+  main.querySelectorAll('.fav').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.id;favs.has(id)?favs.delete(id):favs.add(id);saveFavs();render()});
+}
+
+function cardHTML(x){
+  return `<div class="card" role="button" tabindex="0" data-id="${x.id}" aria-label="${esc(x.name)} öffnen">
+    <div class="pic">${dishSVG(x)}</div>
+    <button class="fav" data-id="${x.id}" aria-pressed="${favs.has(x.id)}" aria-label="${favs.has(x.id)?'Nicht mehr merken':'Merken'}">${heart}</button>
+    <div class="body"><h3>${esc(x.name)}</h3>
+      <div class="meta"><span><b>${x.kcal}</b> kcal</span><span><b>${x.p} g</b> Protein</span><span>${x.min} Min.</span></div>
+      <div class="tags">${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div></div>`;
+}
+
+function fmt(n){
+  if(Number.isInteger(n)) return String(n);
+  const whole=Math.floor(n), frac=n-whole;
+  if(Math.abs(frac-0.5)<0.01) return whole?`${whole}½`:'½';
+  return n.toFixed(1).replace('.',',');
+}
+function ingLine(i,f){
+  const [amt,unit,name,plural]=i;
+  if(amt==null) return `<li><span class="amt">nach Wahl</span><span>${esc(name)}</span></li>`;
+  const v=amt*f;
+  const nm=(v>1&&plural&&!unit)?plural:name;
+  const un=(v>1&&plural&&unit)?plural:unit;
+  return `<li><span class="amt">${fmt(v)}${un?' '+esc(un):''}</span><span>${esc(nm)}</span></li>`;
+}
+
+let lastFocus=null;
+function openDetail(id){
+  const x=R.find(r=>r.id===id); if(!x) return;
+  const cat=CATS.find(c=>c.id===x.cat);
+  let f=cat.def;
+  const ov=document.getElementById('overlay');
+  lastFocus=document.activeElement;
+  const draw=()=>{
+    ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)}">
+      <div class="pic">${dishSVG(x)}</div>
+      <div class="content">
+        <button class="close" id="closeBtn">Schließen</button>
+        <div><div class="label">${cat.name}</div><h2>${esc(x.name)}</h2></div>
+        <div class="stats">
+          <div class="stat"><b>${x.kcal}</b><span>kcal / Portion</span></div>
+          <div class="stat"><b>${x.p} g</b><span>Protein / Portion</span></div>
+          <div class="stat"><b>${x.min}</b><span>Minuten</span></div>
+        </div>
+        <div class="portion"><span class="label">Portionen</span><div class="seg">${cat.portions.map(p=>`<button data-p="${p}" aria-pressed="${p===f}">${p}${x.cat==='box'&&p===3?' (Mealprep)':''}</button>`).join('')}</div></div>
+        <div><div class="label" style="margin-bottom:6px">Zutaten</div><ul class="ing">${x.ing.map(i=>ingLine(i,f)).join('')}</ul></div>
+        <div><div class="label" style="margin-bottom:8px">So geht's</div><ol class="steps">${x.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+        ${x.tip?`<div class="tip"><b>Tipp</b>${esc(x.tip)}</div>`:''}
+      </div></div>`;
+    ov.querySelector('#closeBtn').onclick=close;
+    ov.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{f=+b.dataset.p;const sc=ov.querySelector('.sheet').scrollTop;draw();ov.querySelector('.sheet').scrollTop=sc});
+  };
+  draw();
+  ov.hidden=false;
+  document.body.style.overflow='hidden';
+  ov.querySelector('#closeBtn').focus();
+}
+function close(){const ov=document.getElementById('overlay');ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('overlay').hidden)close()});
+
+function basicsHTML(){
+  return `<div class="sectionhead"><div><h2>Grundlagen</h2><p>Einmal lernen, dann sitzt es. Dazu dein Wochenrhythmus und die Supplements.</p></div></div>
+  <div class="basics">
+    <section class="bcard wide"><h3>Dein Wochenrhythmus</h3><div class="tablewrap"><table>
+      <thead><tr><th>Tag</th><th>Morgens</th><th>Mittag</th><th>Nachmittag</th><th>Abends</th></tr></thead>
+      <tbody>
+      <tr><td><b>Mo, Di, Do, Sa</b><br><span style="color:var(--muted)">Arbeit</span></td><td>Frühstück zu Hause</td><td>Mealprep-Box um 12:30</td><td>Shake</td><td>Abendessen</td></tr>
+      <tr><td><b>Mi, Fr</b><br><span style="color:var(--muted)">Schule + Gym</span></td><td>Shake um 7:50<br>Banane in Pause 1</td><td>Quark-Box um 11:20<br>Banane vorm Gym</td><td>Gym ab 14:00<br>Mealprep-Box danach</td><td>Abendessen</td></tr>
+      <tr><td><b>So</b><br><span style="color:var(--muted)">Gym + Kochtag</span></td><td>Großes Frühstück</td><td>Gym, dann Mittagessen</td><td>2 Boxen-Gerichte kochen (ca. 1,5 Std.)</td><td>Abendessen</td></tr>
+      </tbody></table></div>
+      <p class="note">Pro Woche 6 Boxen: 2 Gerichte à 3 Portionen. Fisch zuerst essen (Mo, Di), je eine Portion pro Gericht direkt einfrieren.</p></section>
+
+    <section class="bcard"><h3>Reis, der immer klappt</h3><ol>
+      <li>Reis im Sieb kurz abspülen.</li>
+      <li>Mit 1,5-facher Menge Wasser und einer Prise Salz in den Topf.</li>
+      <li>Aufkochen, Deckel drauf, kleinste Stufe, 12 Minuten.</li>
+      <li>Herd aus, 5 Minuten mit Deckel ziehen lassen, auflockern.</li></ol>
+      <p class="note">100 g roher Reis ergeben eine Box-Portion.</p></section>
+
+    <section class="bcard"><h3>Nudeln für Mealprep</h3><p>1–2 Minuten kürzer kochen als auf der Packung. Beim Aufwärmen garen sie nach und werden sonst matschig.</p>
+      <p class="note">110 g rohe Nudeln ergeben eine Box-Portion.</p></section>
+
+    <section class="bcard"><h3>Airfryer-Zeiten</h3><div class="tablewrap"><table>
+      <thead><tr><th>Was</th><th>Temp.</th><th>Zeit</th></tr></thead><tbody>
+      <tr><td>Lachsfilet</td><td>190 °C</td><td>9–11 Min.</td></tr>
+      <tr><td>Seelachs, Kabeljau</td><td>190 °C</td><td>10–12 Min.</td></tr>
+      <tr><td>Hähnchenwürfel</td><td>200 °C</td><td>12–14 Min.</td></tr>
+      <tr><td>Fischstäbchen</td><td>200 °C</td><td>10–12 Min.</td></tr>
+      <tr><td>Pommes, Gnocchi</td><td>200 °C</td><td>12–20 Min.</td></tr></tbody></table></div>
+      <p class="note">Fisch ist fertig, wenn er mit der Gabel leicht zerfällt. Hähnchen innen weiß, ohne rosa.</p></section>
+
+    <section class="bcard"><h3>Lagern</h3><ul>
+      <li>Reis innerhalb von 1–2 Stunden abkühlen und in den Kühlschrank. Lauwarm stehender Reis kann eine Lebensmittelvergiftung auslösen.</li>
+      <li>Fisch-Boxen: ca. 2 Tage im Kühlschrank.</li>
+      <li>Hähnchen und Thunfisch: 3–4 Tage.</li>
+      <li>Alles für später einfrieren, am Abend vorher in den Kühlschrank holen.</li></ul></section>
+
+    <section class="bcard"><h3>Mikrowelle im Büro</h3><ul>
+      <li>Deckel locker drauf, 1 EL Wasser über Reis oder Nudeln.</li>
+      <li>600 Watt, 2–3 Minuten, umrühren, noch 1 Minute.</li>
+      <li>Lachs eher auf mittlerer Stufe, sonst wird er trocken.</li></ul></section>
+
+    <section class="bcard"><h3>Supplements</h3><div class="tablewrap"><table>
+      <thead><tr><th>Was</th><th>Menge</th></tr></thead><tbody>
+      <tr><td><b>Creatin-Monohydrat</b><br><span style="color:var(--muted)">täglich, auch an Ruhetagen</span></td><td>3–5 g</td></tr>
+      <tr><td><b>Whey-Protein</b><br><span style="color:var(--muted)">macht 130 g Protein einfacher</span></td><td>1–2 × 30 g</td></tr>
+      <tr><td><b>Vitamin D</b> (optional)<br><span style="color:var(--muted)">Oktober bis März</span></td><td>1.000–2.000 IE</td></tr></tbody></table></div>
+      <p class="note">Weglassen: BCAAs, Pre-Workout, Mass Gainer, Fatburner, Testo-Booster.</p></section>
+
+    <section class="bcard"><h3>Fortschritt prüfen</h3><ul>
+      <li>Morgens nach dem Klo wiegen, Wochenschnitt zählt.</li>
+      <li>Ziel: +0,25 bis 0,5 kg pro Woche.</li>
+      <li>Nach 2–3 Wochen keine Zunahme: 200–300 kcal mehr, z. B. ein zweiter Shake oder mehr Reis.</li></ul></section>
+  </div>`;
+}
+
+/* ---------- Wochenplan ---------- */
+const GOAL={k:3000,p:130};
+const DAYS=[['mo','Montag','arbeit'],['di','Dienstag','arbeit'],['mi','Mittwoch','schule'],['do','Donnerstag','arbeit'],['fr','Freitag','schule'],['sa','Samstag','arbeit'],['so','Sonntag','sonntag']];
+const DTYPE={arbeit:'Arbeit',schule:'Schule + Gym',sonntag:'Gym + Kochtag'};
+const SLOTS={
+  arbeit:[{k:'frueh',l:'Frühstück',t:'vor der Fahrt',c:['frueh']},{k:'mittag',l:'Mittag im Büro',t:'12:30',c:['box'],batch:true},{k:'nachm',l:'Bei der Arbeit',t:'Nachmittag',c:['shake']},{k:'abend',l:'Abendessen',t:'zu Hause',c:['abend','box']}],
+  schule:[{k:'morgen',l:'In der Schule',t:'7:50',c:['shake']},{k:'pause2',l:'Pause 2',t:'11:20',c:['shake']},{k:'nachgym',l:'Nach dem Gym',t:'ca. 15:45',c:['box'],batch:true},{k:'abend',l:'Abendessen',t:'zu Hause',c:['abend','box']}],
+  sonntag:[{k:'frueh',l:'Frühstück',t:'nach dem Ausschlafen',c:['frueh']},{k:'mittag',l:'Nach dem Gym',t:'Mittag',c:['box','abend']},{k:'nachm',l:'Shake oder Quark',t:'Nachmittag',c:['shake']},{k:'abend',l:'Abendessen',t:'abends',c:['abend','box']}]
+};
+const BATCHES=[{when:'Sonntag',days:['mo','di','mi']},{when:'Mittwoch',days:['do','fr','sa']}];
+const FRESH_FISH=new Set(['teriyaki-lachs','lachs-nudeln','honig-senf-lachs','seelachs-zitrone','garnelen-nudeln']);
+const SNACKS=[['Banane',105,1],['Glas Milch, 300 ml',195,10],['Skyr, 250 g',160,27],['Magerquark, 250 g',170,30],['Nüsse, 30 g',190,6],['Proteinriegel',200,20],['Brot mit Käse',250,12],['Reiswaffeln + Erdnussbutter',190,7]];
+const byId=Object.fromEntries(R.map(r=>[r.id,r]));
+const dayName=Object.fromEntries(DAYS.map(d=>[d[0],d[1]]));
+
+function emptyPlan(){const d={};DAYS.forEach(([id])=>d[id]={slots:{},snacks:[]});return {days:d}}
+function normalize(p){const e=emptyPlan();if(!p||!p.days)return e;DAYS.forEach(([id])=>{const d=p.days[id]||{};e.days[id]={slots:Object.fromEntries(Object.entries(d.slots||{}).filter(([k,v])=>byId[v])),snacks:Array.isArray(d.snacks)?d.snacks.filter(s=>s&&s.n).map(s=>({n:String(s.n).slice(0,60),k:+s.k||0,p:+s.p||0})):[]}});return e}
+let plan=emptyPlan();
+const SEED={"days": {"mo": {"slots": {"frueh": "erdnuss-porridge", "mittag": "lachs-nudeln", "nachm": "shake-schoko", "abend": "fisch-pommes"}, "snacks": [{"n": "Banane", "k": 105, "p": 1}]}, "di": {"slots": {"frueh": "erdnuss-porridge", "mittag": "lachs-nudeln", "nachm": "shake-kaffee", "abend": "ruehrei-toast"}, "snacks": [{"n": "Nüsse, 30 g", "k": 190, "p": 6}]}, "mi": {"slots": {"morgen": "shake-kaffee", "pause2": "quark-erdnuss", "nachgym": "erdnuss-haehnchen", "abend": "bratkartoffeln"}, "snacks": [{"n": "Glas Milch, 300 ml", "k": 195, "p": 10}, {"n": "Nüsse, 30 g", "k": 190, "p": 6}]}, "do": {"slots": {"frueh": "toast-ruehrei", "mittag": "lachs-nudeln", "nachm": "quark-erdnuss", "abend": "thunfisch-quesadilla"}, "snacks": []}, "fr": {"slots": {"morgen": "shake-kaffee"}, "snacks": []}, "sa": {"slots": {}, "snacks": []}, "so": {"slots": {}, "snacks": []}}};
+try{const s=localStorage.getItem('mp-plan');plan=normalize(s?JSON.parse(s):SEED);if(!s)localStorage.setItem('mp-plan',JSON.stringify(plan))}catch(e){plan=normalize(SEED)}
+let undoPlan=null, clearArmed=false, saveState='local';
+let dbRef=null, saveTimer=null;
+
+function savePlan(){
+  try{localStorage.setItem('mp-plan',JSON.stringify(plan))}catch(e){}
+
+}
+function statusText(){return {local:'Gespeichert auf diesem Gerät',saving:'Speichert …',cloud:'Gespeichert, auch auf deinen anderen Geräten',error:'Speichern online fehlgeschlagen, auf diesem Gerät gesichert'}[saveState]}
+function updateStatus(){const el=document.getElementById('saveStatus');if(el)el.textContent=statusText()}
+
+/* Eigenständige App: alles bleibt auf diesem Gerät. */
+
+function dayTotals(id){
+  const d=plan.days[id];let k=0,p=0;
+  Object.values(d.slots).forEach(rid=>{const r=byId[rid];if(r){k+=r.kcal;p+=r.p}});
+  d.snacks.forEach(s=>{k+=s.k;p+=s.p});
+  return {k,p};
+}
+
+function suggestions(id){
+  const t=dayTotals(id);const rk=GOAL.k-t.k, rp=GOAL.p-t.p;
+  if(rk<120&&rp<8) return [];
+  const used=new Set(Object.values(plan.days[id].slots));
+  const items=[...SNACKS.map(([n,k,p])=>({n,k,p})),...R.filter(r=>r.cat==='shake'&&!used.has(r.id)).map(r=>({n:r.name,k:r.kcal,p:r.p}))];
+  const combos=[];
+  items.forEach((a,i)=>{combos.push([a]);items.forEach((b,j)=>{if(j>i)combos.push([a,b])})});
+  const score=c=>{const k=c.reduce((s,x)=>s+x.k,0),p=c.reduce((s,x)=>s+x.p,0);return Math.abs(rk-k)/250+Math.max(0,rp-p)/12+Math.max(0,k-rk-200)/100+(c.length-1)*0.35};
+  combos.sort((a,b)=>score(a)-score(b));
+  const out=[],seen=new Set();
+  for(const c of combos){const key=c.map(x=>x.n).join('+');const first=c[0].n;if(seen.has(first))continue;seen.add(first);out.push(c);if(out.length===2)break}
+  return out;
+}
+
+function cookPlan(){
+  return BATCHES.map(b=>{
+    const m=new Map();const warns=[];
+    b.days.forEach((d,idx)=>{const type=DAYS.find(x=>x[0]===d)[2];SLOTS[type].filter(s=>s.batch).forEach(s=>{const rid=plan.days[d].slots[s.k];if(!rid)return;m.set(rid,(m.get(rid)||0)+1);if(idx===2&&FRESH_FISH.has(rid))warns.push(`${byId[rid].name} am ${dayName[d]} ist am 3. Tag. Frischer Fisch hält gekocht nur ca. 2 Tage: diese Box direkt einfrieren oder tauschen.`)})});
+    if(m.size>2) warns.push(`${m.size} verschiedene Gerichte am ${b.when}. Mit 1–2 Gerichten bist du deutlich schneller.`);
+    return {when:b.when,items:[...m.entries()],warns};
+  });
+}
+
+function slotOptions(slot,sel){
+  return `<option value="">– frei –</option>`+slot.c.map(cid=>{const cat=CATS.find(c=>c.id===cid);return `<optgroup label="${cat.name}">${R.filter(r=>r.cat===cid).map(r=>`<option value="${r.id}"${r.id===sel?' selected':''}>${esc(r.name)} · ${r.kcal} kcal · ${r.p} g</option>`).join('')}</optgroup>`}).join('');
+}
+
+function bar(label,v,goal,cls){const pct=Math.min(100,Math.round(v/goal*100));return `<div class="bar ${cls}"><span>${label}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span><b>${v.toLocaleString('de-DE')}</b> / ${goal.toLocaleString('de-DE')}${cls==='p'?' g':''}</span></div>`}
+
+function dayHTML([id,name,type]){
+  const d=plan.days[id], t=dayTotals(id);
+  const rk=GOAL.k-t.k, rp=GOAL.p-t.p;
+  let remain;
+  if(rk<=0&&rp<=0) remain=`<p class="remain done">Ziel erreicht${rk<-150?`: ${(-rk).toLocaleString('de-DE')} kcal drüber, passt zum Aufbauen`:''}.</p>`;
+  else remain=`<p class="remain">Noch offen: <b>${Math.max(0,rk).toLocaleString('de-DE')} kcal</b> · <b>${Math.max(0,rp)} g Protein</b></p>`;
+  const slots=SLOTS[type].map(s=>{const rid=d.slots[s.k]||'';const r=byId[rid];return `<div class="slot">
+      <div class="lbl"><b>${s.l}</b> · ${s.t}</div>
+      <button class="pickbtn ${r?'filled':''}" id="pk-${id}-${s.k}" data-act="pick" data-day="${id}" data-slot="${s.k}" aria-label="${s.l}: ${r?esc(r.name)+', ändern':'auswählen'}">
+        ${r?`<span class="pthumb">${dishSVG(r)}</span>`:''}<span class="pmain"><span class="pn">${r?esc(r.name):'Auswählen'}</span>${r?`<span class="ps">${r.kcal} kcal · ${r.p} g Protein</span>`:''}</span><span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <button class="open" data-act="open" data-id="${rid}" ${r?'':'disabled'} aria-label="Rezept ansehen">Rezept</button>
+    </div>`}).join('');
+  const sugg=suggestions(id);
+  return `<section class="day" id="day-${id}">
+    <header><h3>${name}</h3><span class="dtype ${type}">${DTYPE[type]}</span></header>
+    <div class="bars">${bar('Kalorien',t.k,GOAL.k,'k')}${bar('Protein',t.p,GOAL.p,'p')}</div>
+    ${remain}
+    ${slots}
+    <div class="subhead">Snacks & Extras</div>
+    ${d.snacks.length?`<ul class="snacks">${d.snacks.map((s,i)=>`<li><span>${esc(s.n)}</span><small>${s.k} kcal · ${s.p} g</small><button class="x" data-act="rmsnack" data-day="${id}" data-i="${i}" aria-label="${esc(s.n)} entfernen">×</button></li>`).join('')}</ul>`:''}
+    <form class="addsnack" data-day="${id}">
+      <input id="sn-n-${id}" placeholder="Eigener Snack" maxlength="60" aria-label="Snack-Name">
+      <input id="sn-k-${id}" type="number" inputmode="numeric" min="0" max="3000" placeholder="kcal" aria-label="Kalorien">
+      <input id="sn-p-${id}" type="number" inputmode="numeric" min="0" max="200" placeholder="g P" aria-label="Protein in Gramm">
+      <button type="submit" aria-label="Snack hinzufügen">+</button>
+    </form>
+    <div class="quick">${SNACKS.map((s,i)=>`<button data-act="quick" data-day="${id}" data-i="${i}">+ ${esc(s[0])}</button>`).join('')}</div>
+    ${sugg.length?`<div class="suggest"><div class="subhead">Damit kommst du hin</div>${sugg.map(c=>{const k=c.reduce((a,x)=>a+x.k,0),p=c.reduce((a,x)=>a+x.p,0);return `<button class="sg" data-act="sugg" data-day="${id}" data-items="${esc(JSON.stringify(c))}"><span><b>+</b> ${c.map(x=>esc(x.n)).join(' + ')}</span><small>${k} kcal · ${p} g</small></button>`}).join('')}</div>`:''}
+  </section>`;
+}
+
+function renderPlan(){
+  const main=document.getElementById('main');
+  const focusId=document.activeElement&&document.activeElement.id;
+  const totals=DAYS.map(([id])=>dayTotals(id));
+  const filledDays=totals.filter(t=>t.k>0);
+  const avgK=filledDays.length?Math.round(filledDays.reduce((a,t)=>a+t.k,0)/filledDays.length):0;
+  const avgP=filledDays.length?Math.round(filledDays.reduce((a,t)=>a+t.p,0)/filledDays.length):0;
+  const onTarget=totals.filter(t=>t.k>=GOAL.k&&t.p>=GOAL.p).length;
+  const cp=cookPlan();
+  main.innerHTML=`<div class="sectionhead"><div><h2>Wochenplan</h2><p>Wähl pro Mahlzeit ein Gericht aus dem Kochbuch, Snacks trägst du selbst ein. Pro Tag siehst du, was dir noch bis 3.000 kcal und 130 g Protein fehlt.</p></div></div>
+  <div class="planbar">
+    <section class="panel">
+      <h3>Deine Woche</h3>
+      <div class="wk">${DAYS.map(([id,n],i)=>{const t=totals[i];const h=Math.min(100,Math.round(t.k/GOAL.k*100));return `<div><div class="dot"><i style="height:${h}%"></i></div>${n.slice(0,2)}</div>`}).join('')}</div>
+      <div class="meta"><span>Schnitt <b>${avgK.toLocaleString('de-DE')}</b> kcal · <b>${avgP} g</b> Protein</span><span><b>${onTarget}</b> von 7 Tagen im Ziel</span></div>
+      <div class="actions">
+        <button class="btn primary" data-act="auto">Woche automatisch planen</button>
+        ${undoPlan?`<button class="btn" data-act="undo">Rückgängig</button>`:''}
+        <button class="btn" data-act="shop">Einkaufsliste</button>
+        <button class="btn ghost" data-act="clear">${clearArmed?'Wirklich alles leeren?':'Woche leeren'}</button>
+      </div>
+      <div class="status" id="saveStatus">${statusText()}</div>
+    </section>
+    <section class="panel">
+      <h3>Kochplan für deine Boxen</h3>
+      <ul class="cook">${cp.map(b=>`<li><span class="when">${b.when}</span><span>${b.items.length?b.items.map(([rid,n])=>`${esc(byId[rid].name)} × ${n}`).join('<br>'):'<span style="color:var(--muted)">Noch keine Boxen gewählt</span>'}</span></li>`).join('')}</ul>
+      ${cp.flatMap(b=>b.warns).map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
+      <div class="status">Sonntag kochst du für Mo–Mi, Mittwoch nach dem Gym für Do–Sa.</div>
+    </section>
+  </div>
+  <div class="days">${DAYS.map(dayHTML).join('')}</div>`;
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
+}
+
+function addSnack(day,n,k,p){plan.days[day].snacks.push({n:String(n).slice(0,60),k:Math.max(0,Math.round(+k||0)),p:Math.max(0,Math.round(+p||0))});savePlan();renderPlan()}
+
+function autoPlan(){
+  undoPlan=JSON.parse(JSON.stringify(plan));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  const keepers=R.filter(r=>r.cat==='box'&&!FRESH_FISH.has(r.id));
+  const fishKeep=keepers.filter(r=>r.tags.includes('Fisch'));
+  const other=keepers.filter(r=>!r.tags.includes('Fisch'));
+  const bA=pick(fishKeep), bB=pick(other);
+  const order=Math.random()<.5?[bA,bB]:[bB,bA];
+  const fresh=shuffle(R.filter(r=>FRESH_FISH.has(r.id)));
+  const dinners=shuffle(R.filter(r=>r.cat==='abend'));
+  const breakfasts=shuffle(R.filter(r=>r.cat==='frueh'));
+  const shakes=shuffle(R.filter(r=>r.cat==='shake'&&r.tags.includes('Shake')));
+  const quarks=shuffle(R.filter(r=>r.cat==='shake'&&r.tags.includes('Quark')));
+  let di=0,bi=0,si=0,qi=0;
+  DAYS.forEach(([id,,type])=>{
+    const s={};const batch=BATCHES.findIndex(b=>b.days.includes(id));
+    if(type==='arbeit'){s.frueh=breakfasts[bi++%breakfasts.length].id;s.mittag=order[batch].id;s.nachm=shakes[si++%shakes.length].id;s.abend=dinners[di++%dinners.length].id}
+    if(type==='schule'){s.morgen=shakes[si++%shakes.length].id;s.pause2=quarks[qi++%quarks.length].id;s.nachgym=order[batch].id;s.abend=dinners[di++%dinners.length].id}
+    if(type==='sonntag'){s.frueh=(R.find(r=>r.id==='pancakes')||breakfasts[0]).id;s.mittag=fresh[0].id;s.nachm=quarks[qi++%quarks.length].id;s.abend=dinners[di++%dinners.length].id}
+    plan.days[id].slots=s;
+  });
+  savePlan();renderPlan();
+}
+
+function shoppingHTML(){
+  const agg=new Map(), extra=new Set(), snacks=[];let count=0;
+  DAYS.forEach(([id])=>{Object.values(plan.days[id].slots).forEach(rid=>{const r=byId[rid];if(!r)return;count++;r.ing.forEach(([a,u,n,pl])=>{if(a==null){extra.add(n);return}const key=n+'|'+u;const cur=agg.get(key)||{a:0,u,n,pl};cur.a+=a;agg.set(key,cur)})});plan.days[id].snacks.forEach(s=>snacks.push(s.n))});
+  if(!count) return `<p>Plane zuerst ein paar Mahlzeiten, dann erscheint hier alles, was du einkaufen musst.</p>`;
+  const rows=[...agg.values()].sort((x,y)=>x.n.localeCompare(y.n,'de')).map(x=>{const v=Math.round(x.a*10)/10;const nm=(v>1&&x.pl&&!x.u)?x.pl:x.n;const un=(v>1&&x.pl&&x.u)?x.pl:x.u;return `${fmt(v)}${un?' '+un:''}|${nm}`});
+  const ex=[...extra].map(n=>`|${n}`);
+  const sn=[...new Set(snacks)].map(n=>`|${n} (Snack)`);
+  const all=[...rows,...ex,...sn];
+  window.__shopText=all.map(r=>{const [a,n]=r.split('|');return `- ${a?a+' ':''}${n}`}).join('\n');
+  return `<p class="status">Summe aus ${count} geplanten Mahlzeiten. Vorrat wie Salz, Öl und Gewürze hast du vielleicht schon.</p>
+    <ul class="shop">${all.map((r,i)=>{const [a,n]=r.split('|');return `<li><label><input type="checkbox" id="shop-${i}"><span>${a?`<span class="amt">${esc(a)}</span> `:''}${esc(n)}</span></label></li>`}).join('')}</ul>
+    <div class="actions"><button class="btn primary" id="copyShop">Liste kopieren</button><span class="status" id="copyMsg"></span></div>`;
+}
+
+function openShop(){
+  const ov=document.getElementById('overlay');lastFocus=document.activeElement;
+  ov.innerHTML=`<div class="sheet shopsheet" role="dialog" aria-modal="true" aria-label="Einkaufsliste"><div class="content"><button class="close" id="closeBtn">Schließen</button><div><div class="label">Wochenplan</div><h2>Einkaufsliste</h2></div>${shoppingHTML()}</div></div>`;
+  ov.hidden=false;document.body.style.overflow='hidden';
+  ov.querySelector('#closeBtn').onclick=close;ov.querySelector('#closeBtn').focus();
+  const cb=ov.querySelector('#copyShop');
+  if(cb) cb.onclick=()=>{const msg=ov.querySelector('#copyMsg');const t=window.__shopText||'';
+    const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.width='100%';ta.rows=8;cb.parentNode.after(ta);ta.select();msg.textContent='Text markiert, jetzt kopieren.'};
+    try{navigator.clipboard.writeText(t).then(()=>{msg.textContent='Kopiert.'},fallback)}catch(e){fallback()}};
+}
+
+function openPicker(day,slotK){
+  const type=DAYS.find(x=>x[0]===day)[2];
+  const s=SLOTS[type].find(x=>x.k===slotK);
+  const cur=plan.days[day].slots[slotK];
+  const ov=document.getElementById('overlay');
+  lastFocus=null;
+  const list=q=>{q=q.trim().toLowerCase();
+    const html=s.c.map(cid=>{const cat=CATS.find(c=>c.id===cid);
+      const rs=R.filter(r=>r.cat===cid&&(!q||r.name.toLowerCase().includes(q)||r.tags.some(t=>t.toLowerCase().includes(q)))).sort((a,b)=>favs.has(b.id)-favs.has(a.id));
+      if(!rs.length)return '';
+      return `<div class="pgroup"><div class="label">${cat.name}</div><ul class="plist">${rs.map(r=>`<li><button class="pitem" data-pick="${r.id}" aria-current="${r.id===cur}"><span class="pthumb">${dishSVG(r)}</span><span class="pmain"><span class="pn">${esc(r.name)}${favs.has(r.id)?' <span class="fv">♥</span>':''}</span><span class="ps">${r.kcal} kcal · ${r.p} g Protein · ${r.min} Min.</span></span>${r.id===cur?'<span class="ck">✓</span>':''}</button></li>`).join('')}</ul></div>`}).join('');
+    return html||'<p class="status">Nichts gefunden.</p>'};
+  ov.innerHTML=`<div class="sheet pickersheet" role="dialog" aria-modal="true" aria-label="${esc(s.l)} auswählen"><div class="content">
+    <button class="close" id="closeBtn">Schließen</button>
+    <div><div class="label">${dayName[day]} · ${s.t}</div><h2>${esc(s.l)}</h2></div>
+    <input id="pickQ" class="psearch" type="search" placeholder="Suchen, z. B. Lachs oder Reis" aria-label="Gerichte suchen">
+    ${cur?`<button class="btn ghost" id="pickClear" style="align-self:flex-start">Auswahl entfernen</button>`:''}
+    <div id="pickList" class="pwrap">${list('')}</div></div></div>`;
+  ov.hidden=false;document.body.style.overflow='hidden';
+  const done=()=>{close();renderPlan();const el=document.getElementById(`pk-${day}-${slotK}`);if(el)el.focus({preventScroll:true})};
+  ov.querySelector('#closeBtn').onclick=done;
+  ov.querySelector('#pickQ').addEventListener('input',e=>{ov.querySelector('#pickList').innerHTML=list(e.target.value)});
+  ov.querySelector('#pickList').addEventListener('click',e=>{const x=e.target.closest('[data-pick]');if(!x)return;plan.days[day].slots[slotK]=x.dataset.pick;undoPlan=null;savePlan();done()});
+  const cl=ov.querySelector('#pickClear');if(cl)cl.onclick=()=>{delete plan.days[day].slots[slotK];savePlan();done()};
+  ov.querySelector('#closeBtn').focus();
+}
+
+const mainEl=document.getElementById('main');
+mainEl.addEventListener('change',e=>{
+  const s=e.target.closest('select[data-day]');if(!s)return;
+  const d=plan.days[s.dataset.day];if(s.value)d.slots[s.dataset.slot]=s.value;else delete d.slots[s.dataset.slot];
+  undoPlan=null;savePlan();renderPlan();
+});
+mainEl.addEventListener('submit',e=>{
+  const f=e.target.closest('form.addsnack');if(!f)return;e.preventDefault();
+  const id=f.dataset.day;const n=document.getElementById('sn-n-'+id).value.trim();
+  if(!n){document.getElementById('sn-n-'+id).focus();return}
+  addSnack(id,n,document.getElementById('sn-k-'+id).value,document.getElementById('sn-p-'+id).value);
+  const el=document.getElementById('sn-n-'+id);if(el)el.focus();
+});
+mainEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||tab!=='plan')return;
+  const act=b.dataset.act, day=b.dataset.day;
+  if(act==='open'&&b.dataset.id) openDetail(b.dataset.id);
+  if(act==='pick') openPicker(day,b.dataset.slot);
+  if(act==='quick'){const s=SNACKS[+b.dataset.i];addSnack(day,s[0],s[1],s[2])}
+  if(act==='rmsnack'){plan.days[day].snacks.splice(+b.dataset.i,1);savePlan();renderPlan()}
+  if(act==='sugg'){JSON.parse(b.dataset.items).forEach(x=>plan.days[day].snacks.push({n:x.n,k:x.k,p:x.p}));savePlan();renderPlan()}
+  if(act==='auto') autoPlan();
+  if(act==='undo'&&undoPlan){plan=undoPlan;undoPlan=null;savePlan();renderPlan()}
+  if(act==='shop') openShop();
+  if(act==='clear'){if(clearArmed){undoPlan=JSON.parse(JSON.stringify(plan));plan=emptyPlan();clearArmed=false;savePlan()}else{clearArmed=true;setTimeout(()=>{if(clearArmed){clearArmed=false;if(tab==='plan')renderPlan()}},4000)}renderPlan()}
+});
+
+renderTabs();
+render();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+
+</body></html>
