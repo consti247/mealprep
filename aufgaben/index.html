@@ -558,11 +558,11 @@ $("add").onclick=async()=>{
   if(u&&!due)due=iso(advance(today(),u,n));
   if(!due&&$("time").value&&!u)due=iso(today());
   $("err").textContent="";const newFiles=await uploadPending();
-  const dv=parseFloat($("dur").value),tv=parseInt($("trav").value),place=$("place").value.trim(),old=tasks.find(t=>t.id===editId)||{};
+  const dv=parseFloat($("dur").value),tv=parseInt($("trav").value),place=$("place").value.trim(),old=tasks.find(t=>t.id===editId)||{},isNew=!old.id;
   const t=Object.assign(old,{id:old.id||uid(),name,cat:$("cat").value,due:due||null,time:$("time").value||null,u:u||null,n:u?n:null,mode:u?$("mode").value:null,note:$("note").value.trim()||null,done:old.done||false,
     dur:dv>0?Math.round(dv*($("durU").value==="h"?60:1)):null,place:place||null,start:place?($("startAddr").value.trim()||DEF_START):null,trav:tv>0?tv:null,back:$("back").checked,
     checks:tmpCk,files:[...(old.files||[]),...newFiles]});
-  if(!old.id)tasks.push(t);
+  if(isNew)tasks.push(t);
   rememberAddr(place);rememberAddr($("startAddr").value);persist();closeForm();
 };
 $("fab").onclick=()=>openForm();
